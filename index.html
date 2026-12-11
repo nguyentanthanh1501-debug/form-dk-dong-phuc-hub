@@ -125,15 +125,18 @@
       .suggest .s-ma { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
       .suggest .s-ten { color: var(--ink-soft); font-size: 13px; }
 
+      /* Loại áo chọn 1 lần ở đầu mục 2 */
+      .loai-row { max-width: 420px; margin-bottom: 12px; }
+
       /* Dòng đăng ký */
       .row-head {
         display: grid; gap: 8px; padding: 0 44px 4px 0;
-        grid-template-columns: 1fr 104px 104px;
+        grid-template-columns: 1fr 104px;
         font-size: 12px; font-weight: 600; color: var(--ink-soft);
       }
       .item-row {
         display: grid; gap: 8px; align-items: start;
-        grid-template-columns: 1fr 104px 104px 36px;
+        grid-template-columns: 1fr 104px 36px;
         padding: 8px 0; border-top: 1px dashed var(--line);
       }
       .item-row:first-child { border-top: none; padding-top: 0; }
@@ -152,10 +155,10 @@
       @media (max-width: 620px) {
         .row-head { display: none; }
         .item-row { grid-template-columns: 1fr 1fr 36px; }
-        .item-row .cell.loai { grid-column: 1 / 3; }
         .item-row .cell label { display: block; margin-bottom: 3px; }
         .item-row .btn-del { grid-row: 1; grid-column: 3; align-self: end; }
         .item-row .cell { display: flex; flex-direction: column; }
+        .loai-row { max-width: none; }
       }
       .rows-foot {
         display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -246,8 +249,12 @@
 
         <section class="card">
           <h2><span class="step">2</span> Danh sách đăng ký</h2>
+          <div class="field loai-row">
+            <label for="loaiAo">Loại áo <span class="req">*</span></label>
+            <select id="loaiAo"></select>
+          </div>
           <div class="row-head" aria-hidden="true">
-            <span>Loại áo</span><span>Size</span><span>Số lượng</span>
+            <span>Size</span><span>Số lượng</span>
           </div>
           <div id="rows"></div>
           <div class="rows-foot">
@@ -297,6 +304,7 @@
         nguoiLienHe: document.getElementById("nguoiLienHe"),
         sdt: document.getElementById("sdt"),
         ghiChu: document.getElementById("ghiChu"),
+        loaiAo: document.getElementById("loaiAo"),
         suggest: document.getElementById("hubSuggest"),
         hubMsg: document.getElementById("hubMsg"),
         rows: document.getElementById("rows"),
@@ -510,7 +518,7 @@
       }
 
       function rowTonkhoValue(row) {
-        var loai = row.querySelector(".f-loai").value;
+        var loai = el.loaiAo.value;
         var size = row.querySelector(".f-size").value;
         if (!selectedHub || !tonkhoMap || !loai || !size) return null;
         var key = loai + "|" + size;
@@ -581,16 +589,6 @@
         row.className = "item-row";
         row._tonkho = null;
 
-        var cellLoai = document.createElement("div");
-        cellLoai.className = "cell loai";
-        var labLoai = document.createElement("label");
-        labLoai.textContent = "Loại áo";
-        var selLoai = document.createElement("select");
-        selLoai.className = "f-loai";
-        buildOptions(selLoai, LOAI_AO, "— Chọn loại áo —");
-        cellLoai.appendChild(labLoai);
-        cellLoai.appendChild(selLoai);
-
         var cellSize = document.createElement("div");
         cellSize.className = "cell size";
         var labSize = document.createElement("label");
@@ -624,16 +622,11 @@
         line.className = "tonkho";
         line.textContent = "Chưa có dữ liệu tồn kho";
 
-        row.appendChild(cellLoai);
         row.appendChild(cellSize);
         row.appendChild(cellQty);
         row.appendChild(btnDel);
         row.appendChild(line);
 
-        selLoai.addEventListener("change", function () {
-          if (selLoai.value) selLoai.classList.remove("invalid");
-          updateRowTonkho(row);
-        });
         selSize.addEventListener("change", function () {
           if (selSize.value) selSize.classList.remove("invalid");
           updateRowTonkho(row);
@@ -696,15 +689,17 @@
           setInvalid(el.sdt, true);
         } else setInvalid(el.sdt, false);
 
+        if (!el.loaiAo.value) {
+          errors.push("Loại áo");
+          setInvalid(el.loaiAo, true);
+        } else setInvalid(el.loaiAo, false);
+
         var rows = el.rows.querySelectorAll(".item-row");
         for (var i = 0; i < rows.length; i++) {
           var r = rows[i];
-          var loai = r.querySelector(".f-loai");
           var size = r.querySelector(".f-size");
           var qty = r.querySelector(".f-qty");
           var n = parseInt(qty.value, 10);
-          if (!loai.value) { errors.push("Dòng " + (i + 1) + ": Loại áo"); setInvalid(loai, true); }
-          else setInvalid(loai, false);
           if (!size.value) { errors.push("Dòng " + (i + 1) + ": Size"); setInvalid(size, true); }
           else setInvalid(size, false);
           if (isNaN(n) || n <= 0) { errors.push("Dòng " + (i + 1) + ": Số lượng"); setInvalid(qty, true); }
@@ -762,7 +757,7 @@
         for (var i = 0; i < rows.length; i++) {
           var r = rows[i];
           items.push({
-            loaiAo: r.querySelector(".f-loai").value,
+            loaiAo: el.loaiAo.value,
             size: r.querySelector(".f-size").value,
             soLuong: parseInt(r.querySelector(".f-qty").value, 10) || 0,
             tonKho: (r._tonkho === null || r._tonkho === undefined) ? "" : r._tonkho
@@ -841,6 +836,8 @@
         el.nguoiLienHe.value = "";
         el.sdt.value = "";
         el.ghiChu.value = "";
+        el.loaiAo.value = "";
+        el.loaiAo.classList.remove("invalid");
         el.hubMsg.hidden = true;
         selectedHub = null;
         tonkhoMap = null;
@@ -852,7 +849,15 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
 
+      /* ---------- Loại áo (chọn 1 lần ở đầu mục 2) ---------- */
+
+      el.loaiAo.addEventListener("change", function () {
+        if (el.loaiAo.value) el.loaiAo.classList.remove("invalid");
+        updateAllTonkho();
+      });
+
       /* ---------- Khởi tạo ---------- */
+      buildOptions(el.loaiAo, LOAI_AO, "— Chọn loại áo —");
       addRow();
       loadHubsFromServer();
     </script>
