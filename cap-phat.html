@@ -53,6 +53,39 @@
       document.head.appendChild(sc);
     }
   });
+
+  // Danh sach nhan vien cho nhan ao + HUB xac nhan (tru ton kho).
+  var nhanAoStatus = document.getElementById("nhanAoStatus");
+  function taiNhanAo() {
+    setStatus(nhanAoStatus, "Đang tải danh sách…", "");
+    fetch(API + "?action=danhSachNhanAo").then(function (r) { return r.json(); }).then(function (data) {
+      var ds = (data.danhSach || []).filter(function (x) { return x.trangThai === "Chờ HUB xác nhận"; });
+      var html = "<tr><th>Mã YC</th><th>Mã NV</th><th>Họ tên</th><th>Cửa hàng</th><th>Chức danh</th><th>Ngày vào làm</th><th>Loại áo</th><th>Size</th><th>SL</th><th></th></tr>";
+      if (!ds.length) html += '<tr><td colspan="10">Không có yêu cầu nào đang chờ.</td></tr>';
+      ds.forEach(function (x) {
+        html += "<tr><td>" + esc(x.maYeuCau) + "</td><td>" + esc(x.maNV) + "</td><td>" + esc(x.hoTenNV) + "</td><td>" + esc(x.maCuaHang) + "</td><td>" + esc(x.chucDanh) + "</td><td>" + esc(x.ngayVaoLam) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.soLuong + '</td><td><button type="button" class="btn-primary btn-xac-nhan" data-ma="' + esc(x.maYeuCau) + '">Xác nhận</button></td></tr>';
+      });
+      document.getElementById("bangNhanAo").innerHTML = html;
+      setStatus(nhanAoStatus, ds.length + " yêu cầu đang chờ HUB xác nhận.", "");
+      document.querySelectorAll(".btn-xac-nhan").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var maHUB = hubSelect.value;
+          if (!maHUB) { setStatus(nhanAoStatus, "Chọn HUB ở mục 1 trước khi xác nhận.", "err"); return; }
+          var hub = hubs.filter(function (h) { return h.ma === maHUB; })[0] || {};
+          if (!window.confirm("Xác nhận yêu cầu " + btn.getAttribute("data-ma") + " tại HUB " + maHUB + "? Tồn kho sẽ bị trừ.")) return;
+          btn.disabled = true;
+          fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "xacNhanNhanAo", maYeuCau: btn.getAttribute("data-ma"), maHUB: maHUB, tenHUB: hub.ten || "" }) })
+            .then(function (r) { return r.json(); }).then(function (data) {
+              if (!data.ok) throw new Error(data.error || "Xác nhận thất bại");
+              setStatus(nhanAoStatus, "Đã xác nhận " + data.maYeuCau + ", đã trừ " + data.daTru + " áo khỏi tồn kho HUB.", "ok");
+              taiNhanAo();
+            }).catch(function (err) { btn.disabled = false; setStatus(nhanAoStatus, err.message || "Xác nhận thất bại.", "err"); });
+        });
+      });
+    }).catch(function () { setStatus(nhanAoStatus, "Không tải được danh sách.", "err"); });
+  }
+  document.getElementById("btnTaiNhanAo").addEventListener("click", taiNhanAo);
+  taiNhanAo();
 })();
 </script>
 <style>
@@ -129,6 +162,12 @@
       <div style="flex:0 0 auto"><button id="btnCapPhat" class="btn-red" type="button">Cấp phát &amp; trừ tồn kho</button></div>
       <div class="status" id="capStatus" style="margin-top:0"></div>
     </div>
+  </section>
+  <section class="panel">
+    <h2>3. Nhân viên chờ nhận áo (quét QR gửi yêu cầu)</h2>
+    <div class="row"><div style="flex:0 0 auto"><button id="btnTaiNhanAo" type="button">Tải danh sách chờ</button></div></div>
+    <div class="scroll" style="margin-top:10px"><table id="bangNhanAo"></table></div>
+    <div class="status" id="nhanAoStatus"></div>
   </section>
 </div>
 <script>
