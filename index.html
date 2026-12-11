@@ -4,13 +4,30 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#eef1f4" />
     <link rel="icon" href="data:," />
+    <script>
+      // Chế độ sáng/tối: ưu tiên lựa chọn đã lưu, lần đầu theo hệ thống, mặc định sáng.
+      // Chạy trước khi vẽ trang để không bị nháy màu.
+      (function () {
+        var theme = null;
+        try { theme = window.localStorage.getItem("hub-dong-phuc-theme"); } catch (e) { theme = null; }
+        if (theme !== "light" && theme !== "dark") {
+          theme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", theme === "dark" ? "#101418" : "#eef1f4");
+      })();
+    </script>
     <title>Đăng ký đồng phục cho HUB</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <style>
+      /* Chế độ sáng (mặc định) */
       :root {
+        color-scheme: light;
         --bg: #eef1f4;
         --card: #ffffff;
         --ink: #1c2733;
@@ -20,9 +37,11 @@
         --accent: #b91c28;
         --accent-ink: #ffffff;
         --accent-soft: #fdecec;
+        --green: #0b7a43;
         --danger: #d92d20;
         --danger-bg: #fef3f2;
         --ok: #067647;
+        --ok-ink: #ffffff;
         --ok-bg: #ecfdf3;
         --ok-line: #6ce9a6;
         --warn-bg: #fffaeb;
@@ -30,8 +49,35 @@
         --warn-ink: #7a4a00;
         --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
       }
+      /* Chế độ tối: nền tối, chữ sáng, giữ đỏ WinMart + xanh lá làm điểm nhấn.
+         Tờ ĐƠN ĐẶT HÀNG (.phieu-paper) dùng màu cố định trắng/đen nên không đổi theo chế độ. */
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #101418;
+        --card: #1a2027;
+        --ink: #e8edf1;
+        --ink-soft: #9fb0bf;
+        --line: #333e49;
+        --field-bg: #141a20;
+        --accent: #e0443a;
+        --accent-ink: #ffffff;
+        --accent-soft: #3a1d1c;
+        --green: #32d583;
+        --danger: #f97066;
+        --danger-bg: #3a1d1c;
+        --ok: #32d583;
+        --ok-ink: #052e1b;
+        --ok-bg: #0d2b1f;
+        --ok-line: #067647;
+        --warn-bg: #2e2410;
+        --warn-line: #b54708;
+        --warn-ink: #fec84b;
+        --shadow: none;
+      }
+      /* Dự phòng khi không chạy được script ở đầu trang: theo hệ thống */
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme]) {
+          color-scheme: dark;
           --bg: #101418;
           --card: #1a2027;
           --ink: #e8edf1;
@@ -41,9 +87,11 @@
           --accent: #e0443a;
           --accent-ink: #ffffff;
           --accent-soft: #3a1d1c;
+          --green: #32d583;
           --danger: #f97066;
           --danger-bg: #3a1d1c;
           --ok: #32d583;
+        --ok-ink: #052e1b;
           --ok-bg: #0d2b1f;
           --ok-line: #067647;
           --warn-bg: #2e2410;
@@ -65,9 +113,83 @@
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
       .wrap { max-width: 880px; margin: 0 auto; padding: 12px 12px 24px; }
-      header { margin: 2px 0 10px; }
+
+      /* Ảnh nền đồng phục đỏ (bg-dong-phuc.jpg nằm cùng thư mục với file này)
+         cho khoảng trống hai bên trên màn hình rộng. Lớp phủ mờ sáng/tối phủ
+         trên ảnh để tiêu đề đọc rõ; các thẻ form giữ nền đặc như cũ.
+         Màn hình hẹp (< 1024px) không tải ảnh nền, giữ nền trơn cho dễ đọc. */
+      @media screen and (min-width: 1024px) {
+        body {
+          background-color: var(--bg);
+          background-image:
+            linear-gradient(rgba(255, 255, 255, 0.64), rgba(255, 255, 255, 0.64)),
+            url("bg-dong-phuc.jpg");
+          background-size: cover;
+          background-position: center center;
+          background-repeat: no-repeat;
+          background-attachment: fixed;
+        }
+        :root[data-theme="dark"] body {
+          background-image:
+            linear-gradient(rgba(13, 17, 21, 0.72), rgba(13, 17, 21, 0.72)),
+            url("bg-dong-phuc.jpg");
+        }
+        .card {
+          box-shadow: 0 8px 28px rgba(16, 24, 40, 0.14), 0 1px 3px rgba(16, 24, 40, 0.08);
+        }
+        :root[data-theme="dark"] .card {
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        header .header-text { text-shadow: 0 1px 10px rgba(255, 255, 255, 0.65); }
+        :root[data-theme="dark"] header .header-text { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }
+      }
+      /* Dự phòng khi không chạy được script ở đầu trang: theo hệ thống */
+      @media screen and (min-width: 1024px) and (prefers-color-scheme: dark) {
+        :root:not([data-theme]) body {
+          background-image:
+            linear-gradient(rgba(13, 17, 21, 0.72), rgba(13, 17, 21, 0.72)),
+            url("bg-dong-phuc.jpg");
+        }
+        :root:not([data-theme]) .card {
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+        :root:not([data-theme]) header .header-text { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65); }
+      }
+      header {
+        margin: 2px 0 10px;
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      }
+      .header-text { min-width: 0; }
       h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
       .sub { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
+
+      /* Nút chuyển chế độ sáng/tối ở góc trên */
+      .theme-toggle {
+        flex: none; min-height: 38px; padding: 7px 13px;
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1px solid var(--line); border-radius: 999px;
+        background: var(--card); color: var(--ink);
+        font: inherit; font-size: 13px; font-weight: 600; line-height: 1;
+        cursor: pointer; box-shadow: var(--shadow);
+      }
+      .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+      .theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .theme-toggle svg { width: 16px; height: 16px; flex: none; }
+      /* Đang sáng: hiện mặt trăng + "Tối" (bấm để sang tối); đang tối: mặt trời + "Sáng" */
+      .theme-toggle .icon-sun, .theme-toggle .label-light { display: none; }
+      :root[data-theme="dark"] .theme-toggle .icon-sun,
+      :root[data-theme="dark"] .theme-toggle .label-light { display: inline-flex; }
+      :root[data-theme="dark"] .theme-toggle .icon-moon,
+      :root[data-theme="dark"] .theme-toggle .label-dark { display: none; }
+      @media (max-width: 480px) {
+        h1 { font-size: 18px; }
+        .theme-toggle { padding: 7px 11px; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        body, .card, .theme-toggle, input, select, textarea, .dong-btn, .suggest {
+          transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+      }
 
       .card {
         background: var(--card);
@@ -101,6 +223,7 @@
         padding: 5px 8px; min-height: 34px; width: 100%;
       }
       textarea { min-height: 48px; resize: vertical; }
+      input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: 0.9; }
       input:focus, select:focus, textarea:focus {
         outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
       }
@@ -133,7 +256,7 @@
       .dong-options-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
       .field-hint { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
       .size-section { margin-top: 10px; }
-      .size-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
+      .size-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--green); }
       .dong-btn {
         min-height: 38px; padding: 6px 10px;
         border: 1.5px solid var(--line); border-radius: 9px;
@@ -228,7 +351,7 @@
       .btn-again {
         min-height: 40px; padding: 8px 16px;
         border: none; border-radius: 8px; cursor: pointer;
-        background: var(--ok); color: #fff; font: inherit; font-weight: 600;
+        background: var(--ok); color: var(--ok-ink); font: inherit; font-weight: 600;
       }
 
       /* Phiếu xác nhận A4 */
@@ -256,6 +379,8 @@
       /* Tờ đơn gọn sẵn theo khổ A4: cả 2 loại áo (2 nhóm × 7 size) + địa chỉ + ghi chú
          vẫn vừa 1 trang khi in / xuất PDF. Bản in và bản PDF thu thêm một nấc ở dưới. */
       .phieu-paper {
+        /* Tờ giấy: luôn trắng chữ đen ở cả 2 chế độ để in / PDF đúng */
+        color-scheme: light;
         background: #ffffff; color: #111827;
         border: 1px solid #cbd5e1;
         box-shadow: 0 6px 28px rgba(16, 24, 40, 0.12);
@@ -386,8 +511,16 @@
   <body>
     <main class="wrap">
       <header>
-        <h1>Đăng ký đồng phục cho HUB</h1>
-        <p class="sub">HUB đăng ký số lượng đồng phục với Phòng Hành chính Miền Nam — chỉ HUB đăng ký, nhân viên không tự đăng ký</p>
+        <div class="header-text">
+          <h1>Đăng ký đồng phục cho HUB</h1>
+          <p class="sub">HUB đăng ký số lượng đồng phục với Phòng Hành chính Miền Nam — chỉ HUB đăng ký, nhân viên không tự đăng ký</p>
+        </div>
+        <button id="themeToggle" class="theme-toggle" type="button" aria-pressed="false" aria-label="Chuyển sang chế độ tối" title="Chuyển chế độ sáng/tối">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="label-dark">Tối</span>
+          <span class="label-light">Sáng</span>
+        </button>
       </header>
 
       <div id="banner" class="banner error" hidden></div>
@@ -558,6 +691,48 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
       "use strict";
+
+      /* ---------- Chế độ sáng/tối ---------- */
+      (function () {
+        var THEME_KEY = "hub-dong-phuc-theme";
+        var btn = document.getElementById("themeToggle");
+        var meta = document.querySelector('meta[name="theme-color"]');
+        function currentTheme() {
+          return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+        }
+        function savedTheme() {
+          try {
+            var t = window.localStorage.getItem(THEME_KEY);
+            return (t === "light" || t === "dark") ? t : null;
+          } catch (e) { return null; }
+        }
+        function applyTheme(theme, save) {
+          document.documentElement.setAttribute("data-theme", theme);
+          if (meta) meta.setAttribute("content", theme === "dark" ? "#101418" : "#eef1f4");
+          if (btn) {
+            btn.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+            btn.setAttribute("aria-label", theme === "dark" ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối");
+          }
+          if (save) {
+            try { window.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* không lưu được thì giữ cho phiên này */ }
+          }
+        }
+        applyTheme(currentTheme(), false);
+        if (btn) {
+          btn.addEventListener("click", function () {
+            applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+          });
+        }
+        // Chưa từng chọn tay thì đi theo hệ thống khi hệ thống đổi chế độ
+        if (window.matchMedia) {
+          var mq = window.matchMedia("(prefers-color-scheme: dark)");
+          var onSystemChange = function (ev) {
+            if (!savedTheme()) applyTheme(ev.matches ? "dark" : "light", false);
+          };
+          if (mq.addEventListener) mq.addEventListener("change", onSystemChange);
+          else if (mq.addListener) mq.addListener(onSystemChange);
+        }
+      })();
 
       // URL Web App của Apps Script xử lý form này.
       // Để trống cho tới khi deploy Apps Script xong thì điền URL thật vào đây.

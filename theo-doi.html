@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Theo dõi công nợ đồng phục HUB</title>
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem("theo-doi-theme");
+    if (t !== "dark" && t !== "light") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "light");
+  }
+})();
+</script>
 <style>
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -193,6 +206,61 @@
   .to-don .ky-ten .huong-dan { font-style: italic; color: #3c4453; font-size: 11.5px; margin-top: 1px; }
   .to-don .ky-ten .ho-ten { margin-top: 52px; text-align: left; padding-left: 8px; }
 
+  /* ===== Chế độ sáng / tối ===== */
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .btn-theme {
+    flex: none;
+    padding: 6px 14px;
+    min-height: 34px;
+    background: #fff;
+    color: #3c4453;
+    border-color: #cfd6df;
+    font-size: 14px;
+  }
+  @media screen {
+    html[data-theme="light"] { color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
+    html[data-theme="dark"] body { background: #12151c; color: #e8ebf1; }
+    html[data-theme="dark"] header,
+    html[data-theme="dark"] .card,
+    html[data-theme="dark"] .panel { background: #1c212b; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+    html[data-theme="dark"] h1 { color: #ff5c73; }
+    html[data-theme="dark"] .subtitle,
+    html[data-theme="dark"] .card .label,
+    html[data-theme="dark"] .status-line,
+    html[data-theme="dark"] th,
+    html[data-theme="dark"] .footnote { color: #9aa4b5; }
+    html[data-theme="dark"] .card { border-left-color: #3a4252; }
+    html[data-theme="dark"] .card.cho { border-left-color: #e6a817; }
+    html[data-theme="dark"] .card.ncc { border-left-color: #8b5cf6; }
+    html[data-theme="dark"] .card.no { border-left-color: #ff5c73; background: #2b1a1e; }
+    html[data-theme="dark"] .card.no .value,
+    html[data-theme="dark"] .debt-strong { color: #ff6b7d; }
+    html[data-theme="dark"] .card .unit,
+    html[data-theme="dark"] .muted,
+    html[data-theme="dark"] .empty { color: #7d8698; }
+    html[data-theme="dark"] .field label { color: #c3cad6; }
+    html[data-theme="dark"] input[type="search"],
+    html[data-theme="dark"] select { background: #141922; border-color: #3a4252; color: #e8ebf1; }
+    html[data-theme="dark"] input[type="search"]:focus,
+    html[data-theme="dark"] select:focus { outline-color: #7a2432; border-color: #ff5c73; }
+    html[data-theme="dark"] .status-line.error { color: #ff8a94; }
+    html[data-theme="dark"] th, html[data-theme="dark"] td { border-bottom-color: #2b323f; }
+    html[data-theme="dark"] .badge.cho-duyet { background: #453a10; color: #ffd65c; }
+    html[data-theme="dark"] .badge.da-gui-ncc { background: #322257; color: #c4b0fa; }
+    html[data-theme="dark"] .badge.da-giao { background: #173a63; color: #8fc1ff; }
+    html[data-theme="dark"] .badge.da-xac-nhan { background: #123d26; color: #7ce3a8; }
+    html[data-theme="dark"] .badge.huy { background: #4a1c24; color: #ffa3ae; }
+    html[data-theme="dark"] .badge.khac { background: #2b323f; color: #c3cad6; }
+    html[data-theme="dark"] .btn-theme { background: #141922; color: #e8ebf1; border-color: #3a4252; }
+    html[data-theme="dark"] .btn-in { background: transparent; color: #ff8a94; border-color: #a33a47; }
+    html[data-theme="dark"] .btn-in:hover { background: #2b1a1e; }
+    html[data-theme="dark"] .btn-in-ncc { color: #4ade80; border-color: #1f7a4d; }
+    html[data-theme="dark"] .btn-in-ncc:hover { background: #12301f; }
+    html[data-theme="dark"] .btn-xac-nhan { background: transparent; color: #4ade80; border-color: #1f7a4d; }
+    html[data-theme="dark"] .btn-huy { background: transparent; color: #ffa3ae; border-color: #6e3a42; }
+  }
+
   @media print {
     @page { size: A4; margin: 12mm; }
     body { background: #fff; }
@@ -212,8 +280,11 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>Theo dõi công nợ đồng phục HUB</h1>
-    <p class="subtitle">Phòng Hành chính Miền Nam — đơn HUB đăng ký, số còn nợ là đơn chưa giao</p>
+    <div>
+      <h1>Theo dõi công nợ đồng phục HUB</h1>
+      <p class="subtitle">Phòng Hành chính Miền Nam — đơn HUB đăng ký, số còn nợ là đơn chưa giao</p>
+    </div>
+    <button type="button" id="btnTheme" class="btn-theme" aria-label="Chuyển sang chế độ tối">Tối</button>
   </header>
 
   <section class="cards" aria-label="Tổng quan">
@@ -965,6 +1036,21 @@ el("bangDon").addEventListener("click", function (e) {
 el("timKiem").addEventListener("input", veBangDon);
 el("timTonKho").addEventListener("input", veBangTonKho);
 el("locTrangThai").addEventListener("change", veBangDon);
+
+// Chế độ sáng / tối: nhớ lựa chọn bằng localStorage.
+function capNhatNutTheme() {
+  var toi = document.documentElement.getAttribute("data-theme") === "dark";
+  el("btnTheme").textContent = toi ? "Sáng" : "Tối";
+  el("btnTheme").setAttribute("aria-label", toi ? "Chuyển sang chế độ sáng" : "Chuyển sang chế độ tối");
+}
+el("btnTheme").addEventListener("click", function () {
+  var toi = document.documentElement.getAttribute("data-theme") === "dark";
+  var moi = toi ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", moi);
+  try { localStorage.setItem("theo-doi-theme", moi); } catch (e) {}
+  capNhatNutTheme();
+});
+capNhatNutTheme();
 
 taiDuLieu();
 </script>
