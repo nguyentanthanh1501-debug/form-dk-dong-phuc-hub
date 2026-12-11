@@ -105,7 +105,7 @@
     <button id="themeBtn" type="button">🌙 Tối</button>
   </header>
   <section class="panel">
-    <div class="row"><div><label for="maNV">Mã nhân viên * (6 hoặc 7 chữ số)</label><input id="maNV" type="text" inputmode="numeric" placeholder="Ví dụ: 1234567"></div></div>
+    <div class="row"><div><label for="maNV">Mã nhân viên * (7 chữ số, mã 6 số thêm 0 vào đầu)</label><input id="maNV" type="text" inputmode="numeric" placeholder="Ví dụ: 0123456" maxlength="7"></div></div>
     <div class="row" style="margin-top:10px"><div><label for="hoTenNV">Họ tên nhân viên *</label><input id="hoTenNV" type="text" placeholder="Họ và tên"></div></div>
     <div class="row" style="margin-top:10px">
       <div><label for="maCuaHang">Mã cửa hàng *</label><input id="maCuaHang" type="text" maxlength="4" placeholder="Tối đa 4 ký tự, gồm chữ và số"></div>
@@ -146,7 +146,9 @@
     var maNV = document.getElementById("maNV").value.trim();
     var hoTenNV = document.getElementById("hoTenNV").value.trim();
     var maCuaHang = document.getElementById("maCuaHang").value.trim();
-    if (!/^\d{6,7}$/.test(maNV)) { status.textContent = "Mã nhân viên gồm 6 hoặc 7 chữ số."; status.className = "status err"; return; }
+    if (!/^\d{6,7}$/.test(maNV)) { status.textContent = "Mã nhân viên gồm 7 chữ số (mã 6 số thì thêm 0 vào đầu)."; status.className = "status err"; return; }
+    maNV = maNV.padStart(7, "0");
+    document.getElementById("maNV").value = maNV;
     if (!hoTenNV || !maCuaHang) { status.textContent = "Vui lòng nhập họ tên và mã cửa hàng."; status.className = "status err"; return; }
     if (!/^[A-Za-z0-9]{1,4}$/.test(maCuaHang)) { status.textContent = "Mã cửa hàng tối đa 4 ký tự, gồm chữ và số."; status.className = "status err"; return; }
     status.textContent = "Đang gửi…"; status.className = "status";
