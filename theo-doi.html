@@ -113,6 +113,57 @@
   .empty { padding: 18px 8px; text-align: center; color: #8a93a3; }
   .debt-strong { font-weight: 800; color: #c8102e; }
   .footnote { color: #5b6472; font-size: 13.5px; margin: 4px 2px 0; }
+  .btn-in {
+    padding: 3px 12px;
+    min-height: 28px;
+    background: #fff;
+    color: #c8102e;
+    font-size: 13px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .btn-in:hover { background: #fff5f6; }
+
+  /* ===== Tờ đơn đặt hàng (chỉ hiện khi in) ===== */
+  #vungIn { display: none; }
+  .to-don {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1f2430;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .to-don h1 {
+    margin: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #1f2430;
+  }
+  .to-don .phu { margin: 4px 0 0; text-align: center; color: #3c4453; font-size: 14px; }
+  .to-don .duong-ke { border: none; border-top: 2px solid #1f2430; margin: 14px 0 10px; }
+  .to-don .meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+  .to-don h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
+  .to-don .loai-ao { margin: 0 0 8px; }
+  .to-don table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .to-don th, .to-don td { border: 1px solid #9aa3b2; padding: 7px 10px; }
+  .to-don th { background: #f1f3f6; text-align: center; text-transform: none; letter-spacing: 0; color: #1f2430; font-size: 14px; }
+  .to-don td.nhan { font-weight: 700; width: 180px; background: #f8f9fb; }
+  .to-don td.can-giua, .to-don th.can-giua { text-align: center; }
+  .to-don tr.tong td { font-weight: 800; background: #f8f9fb; }
+  .to-don .ghi-chu { margin-top: 12px; }
+  .to-don .ky-ten { display: flex; gap: 24px; margin-top: 28px; text-align: center; }
+  .to-don .ky-ten > div { flex: 1; }
+  .to-don .ky-ten .chuc-danh { font-weight: 800; font-size: 13.5px; }
+  .to-don .ky-ten .huong-dan { font-style: italic; color: #3c4453; font-size: 13px; margin-top: 2px; }
+  .to-don .ky-ten .ho-ten { margin-top: 90px; text-align: left; padding-left: 8px; }
+
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; }
+    .wrap { display: none !important; }
+    #vungIn { display: block; }
+  }
   @media (max-width: 760px) {
     .cards { grid-template-columns: repeat(2, 1fr); }
     .card.no { grid-column: span 2; }
@@ -194,6 +245,8 @@
             <th class="num">Tổng SL</th>
             <th>Trạng thái</th>
             <th>Ghi chú</th>
+            <th>Địa chỉ giao hàng</th>
+            <th></th>
           </tr>
         </thead>
         <tbody id="bangDon"></tbody>
@@ -223,6 +276,8 @@
 
   <p class="footnote">Trạng thái đơn sửa trong Sheet tab DK_HUB (cột Trạng thái): Chờ duyệt → Đã giao → Đã xác nhận. Trang này tự đọc lại mỗi lần mở.</p>
 </div>
+
+<div id="vungIn" aria-hidden="true"></div>
 
 <script>
 "use strict";
@@ -302,6 +357,7 @@ function gopDon(cacDong) {
         tenHUB: dong.tenHUB || "",
         nguoiLienHe: dong.nguoiLienHe || "",
         sdt: dong.sdt || "",
+        diaChiGiaoHang: dong.diaChiGiaoHang || "",
         loaiAoSet: {},
         chiTiet: [],
         tongSL: 0,
@@ -312,10 +368,16 @@ function gopDon(cacDong) {
     }
     var don = theoMa[ma];
     if (dong.loaiAo) don.loaiAoSet[dong.loaiAo] = true;
-    don.chiTiet.push({ size: dong.size || "—", soLuong: soLuong(dong) });
+    don.chiTiet.push({
+      loaiAo: dong.loaiAo || "",
+      size: dong.size || "—",
+      soLuong: soLuong(dong),
+      tonKho: dong.tonKho
+    });
     don.tongSL += soLuong(dong);
     if (dong.trangThai) don.trangThaiSet[dong.trangThai] = true;
     if (dong.ghiChu) don.ghiChuSet[dong.ghiChu] = true;
+    if (!don.diaChiGiaoHang && dong.diaChiGiaoHang) don.diaChiGiaoHang = dong.diaChiGiaoHang;
     if (mocThoiGian(dong.thoiGian) > mocThoiGian(don.thoiGian)) don.thoiGian = dong.thoiGian;
   });
 
@@ -401,6 +463,8 @@ function veBangDon() {
       '<td class="num"><strong>' + dinhDangSo(don.tongSL) + "</strong></td>" +
       "<td>" + badges + "</td>" +
       "<td>" + esc(don.ghiChu || "") + "</td>" +
+      "<td>" + esc(don.diaChiGiaoHang || "—") + "</td>" +
+      '<td><button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button></td>' +
       "</tr>";
   }).join("");
 }
@@ -455,6 +519,98 @@ function datTrangThaiTai(noiDung, laLoi) {
   p.className = "status-line" + (laLoi ? " error" : "");
 }
 
+// ===== In đơn đặt hàng =====
+
+function ngayDangKy(s) {
+  var t = mocThoiGian(s);
+  if (!t) return s ? String(s) : "—";
+  var d = new Date(t);
+  function hai(n) { return (n < 10 ? "0" : "") + n; }
+  return hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+
+function hienTonKho(v) {
+  if (v === "" || v === null || v === undefined) return "—";
+  var n = Number(v);
+  return isFinite(n) ? dinhDangSo(n) : esc(v);
+}
+
+// Dựng tờ "ĐƠN ĐẶT HÀNG ĐỒNG PHỤC" của 1 đơn (giống phiếu trên form đăng ký).
+function dungToDon(don) {
+  // Nhóm chi tiết theo Loại áo, giữ thứ tự xuất hiện đầu tiên.
+  var nhom = {};
+  var thuTuLoai = [];
+  don.chiTiet.forEach(function (c) {
+    var loai = c.loaiAo || "—";
+    if (!nhom[loai]) { nhom[loai] = []; thuTuLoai.push(loai); }
+    nhom[loai].push(c);
+  });
+
+  var phanChiTiet = thuTuLoai.map(function (loai) {
+    var dong = nhom[loai];
+    var tongLoai = 0;
+    var cacDong = dong.map(function (c, i) {
+      tongLoai += c.soLuong;
+      return "<tr>" +
+        '<td class="can-giua">' + (i + 1) + "</td>" +
+        '<td class="can-giua">' + esc(c.size) + "</td>" +
+        '<td class="can-giua">' + dinhDangSo(c.soLuong) + "</td>" +
+        '<td class="can-giua">' + hienTonKho(c.tonKho) + "</td>" +
+        "</tr>";
+    }).join("");
+    return '<p class="loai-ao">Loại áo: <strong>' + esc(loai) + "</strong></p>" +
+      "<table><thead><tr>" +
+      '<th class="can-giua">STT</th><th class="can-giua">Size</th>' +
+      '<th class="can-giua">Số lượng</th><th class="can-giua">Tồn kho tại HUB</th>' +
+      "</tr></thead><tbody>" + cacDong +
+      '<tr class="tong"><td colspan="2" class="can-giua">Tổng số lượng</td>' +
+      '<td class="can-giua">' + dinhDangSo(tongLoai) + "</td>" +
+      '<td class="can-giua">—</td></tr>' +
+      "</tbody></table>";
+  }).join("");
+
+  return '<div class="to-don">' +
+    "<h1>ĐƠN ĐẶT HÀNG ĐỒNG PHỤC</h1>" +
+    '<p class="phu">HUB đăng ký với Phòng Hành chính Miền Nam</p>' +
+    '<hr class="duong-ke">' +
+    '<div class="meta"><div>Mã đơn: <strong>' + esc(don.maDon) + "</strong></div>" +
+    "<div>Ngày đăng ký: " + esc(ngayDangKy(don.thoiGian)) + "</div></div>" +
+    "<h3>THÔNG TIN HUB</h3>" +
+    "<table><tbody>" +
+    '<tr><td class="nhan">Mã HUB</td><td>' + esc(don.maHUB || "—") + "</td></tr>" +
+    '<tr><td class="nhan">Tên HUB</td><td>' + esc(don.tenHUB || "—") + "</td></tr>" +
+    '<tr><td class="nhan">Người liên hệ</td><td>' + esc(don.nguoiLienHe || "—") + "</td></tr>" +
+    '<tr><td class="nhan">SĐT liên hệ</td><td>' + esc(don.sdt || "—") + "</td></tr>" +
+    '<tr><td class="nhan">Địa chỉ giao hàng</td><td>' + esc(don.diaChiGiaoHang || "—") + "</td></tr>" +
+    "</tbody></table>" +
+    "<h3>CHI TIẾT ĐĂNG KÝ</h3>" +
+    phanChiTiet +
+    (don.ghiChu ? '<p class="ghi-chu"><strong>Ghi chú:</strong> ' + esc(don.ghiChu) + "</p>" : "") +
+    '<div class="ky-ten">' +
+    "<div>" +
+    '<div class="chuc-danh">ĐẠI DIỆN HUB / CỬA HÀNG XÁC NHẬN</div>' +
+    '<div class="huong-dan">(Ký và ghi rõ họ tên)</div>' +
+    '<div class="ho-ten">Họ tên: ..............................</div>' +
+    "</div>" +
+    "<div>" +
+    '<div class="chuc-danh">PHÒNG HÀNH CHÍNH MIỀN NAM</div>' +
+    '<div class="huong-dan">(Ký và ghi rõ họ tên)</div>' +
+    '<div class="ho-ten">Họ tên: ..............................</div>' +
+    "</div>" +
+    "</div>" +
+    "</div>";
+}
+
+function inDon(maDon) {
+  var don = null;
+  for (var i = 0; i < tatCaDon.length; i++) {
+    if (tatCaDon[i].maDon === maDon) { don = tatCaDon[i]; break; }
+  }
+  if (!don) return;
+  el("vungIn").innerHTML = dungToDon(don);
+  window.print();
+}
+
 function taiDuLieu() {
   var btn = el("btnTaiLai");
   btn.disabled = true;
@@ -497,6 +653,10 @@ function taiDuLieu() {
 }
 
 el("btnTaiLai").addEventListener("click", taiDuLieu);
+el("bangDon").addEventListener("click", function (e) {
+  var nut = e.target.closest ? e.target.closest("[data-in-don]") : null;
+  if (nut) inDon(nut.getAttribute("data-in-don"));
+});
 el("timKiem").addEventListener("input", veBangDon);
 el("locTrangThai").addEventListener("change", veBangDon);
 

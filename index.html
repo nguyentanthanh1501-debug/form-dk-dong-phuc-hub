@@ -64,42 +64,42 @@
         line-height: 1.45;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      .wrap { max-width: 880px; margin: 0 auto; padding: 16px 14px 28px; }
-      header { margin: 4px 0 14px; }
-      h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
-      .sub { margin: 0; color: var(--ink-soft); font-size: 13px; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 12px 12px 24px; }
+      header { margin: 2px 0 10px; }
+      h1 { font-size: 20px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+      .sub { margin: 0; color: var(--ink-soft); font-size: 12.5px; }
 
       .card {
         background: var(--card);
         border: 1px solid var(--line);
         border-radius: 10px;
         box-shadow: var(--shadow);
-        padding: 14px;
-        margin-bottom: 12px;
+        padding: 12px;
+        margin-bottom: 10px;
       }
       .card h2 {
-        font-size: 15px; font-weight: 600; margin: 0 0 10px;
-        display: flex; align-items: center; gap: 8px;
+        font-size: 14.5px; font-weight: 600; margin: 0 0 8px;
+        display: flex; align-items: center; gap: 7px;
       }
       .step {
         display: inline-flex; align-items: center; justify-content: center;
-        width: 22px; height: 22px; border-radius: 50%;
+        width: 20px; height: 20px; border-radius: 50%;
         background: var(--accent); color: var(--accent-ink);
         font-size: 12px; font-weight: 700; flex: none;
       }
 
-      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
       @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
-      .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-      label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+      .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      label { font-size: 12px; font-weight: 600; color: var(--ink); }
       label .req { color: var(--danger); }
       input[type="text"], input[type="tel"], select, textarea {
         font: inherit; font-size: 14px; color: var(--ink);
         background: var(--field-bg);
         border: 1px solid var(--line); border-radius: 7px;
-        padding: 6px 8px; min-height: 36px; width: 100%;
+        padding: 5px 8px; min-height: 34px; width: 100%;
       }
-      textarea { min-height: 64px; resize: vertical; }
+      textarea { min-height: 48px; resize: vertical; }
       input:focus, select:focus, textarea:focus {
         outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
       }
@@ -119,19 +119,22 @@
         max-height: 252px; overflow-y: auto;
       }
       .suggest li {
-        padding: 8px 9px; border-radius: 6px; cursor: pointer;
-        min-height: 36px; display: flex; align-items: baseline; gap: 8px;
+        padding: 6px 9px; border-radius: 6px; cursor: pointer;
+        min-height: 34px; display: flex; align-items: baseline; gap: 8px;
       }
       .suggest li:hover, .suggest li.active { background: var(--accent-soft); }
       .suggest .s-ma { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
       .suggest .s-ten { color: var(--ink-soft); font-size: 13px; }
 
-      /* Dòng áo + Loại áo chọn 1 lần ở đầu mục 2 */
-      .loai-row { max-width: 360px; margin-bottom: 10px; }
-      .dong-row { margin-bottom: 10px; }
-      .dong-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 520px; }
+      /* Dòng áo (3 nút) + Loại áo (2 nút chọn độc lập) ở đầu mục 2 */
+      .dong-row { margin-bottom: 8px; }
+      .dong-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-width: 520px; }
+      .dong-options-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 640px; }
+      .field-hint { margin: 0; font-size: 12.5px; color: var(--ink-soft); }
+      .size-section { margin-top: 10px; }
+      .size-title { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
       .dong-btn {
-        min-height: 48px; padding: 10px 12px;
+        min-height: 38px; padding: 6px 10px;
         border: 1.5px solid var(--line); border-radius: 9px;
         background: var(--field-bg); color: var(--ink);
         font: inherit; font-weight: 600; font-size: 14px; line-height: 1.25;
@@ -144,26 +147,21 @@
       }
       .dong-btn[aria-pressed="true"] .dong-sub { color: var(--accent); }
       .dong-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-      #dongWrap.invalid .dong-btn, #gioiWrap.invalid .dong-btn, #phongWrap.invalid .dong-btn { border-color: var(--danger); }
-      #dongWrap.invalid .dong-options, #gioiWrap.invalid .dong-options, #phongWrap.invalid .dong-options { background: var(--danger-bg); border-radius: 9px; padding: 4px; margin: -4px; }
-      .cvs-fixed {
-        display: flex; align-items: center;
-        min-height: 36px; padding: 6px 8px;
-        border: 1px solid var(--line); border-radius: 7px;
-        background: var(--accent-soft); font-weight: 600; font-size: 14px;
-      }
-      .loai-summary { margin: 0 0 10px; font-size: 13.5px; color: var(--ink-soft); }
+      #dongWrap.invalid .dong-btn, #loaiWrap.invalid .dong-btn { border-color: var(--danger); }
+      #dongWrap.invalid .dong-options, #loaiWrap.invalid .dong-options { background: var(--danger-bg); border-radius: 9px; padding: 4px; margin: -4px; }
+      .loai-summary { margin: 0 0 4px; font-size: 13.5px; color: var(--ink-soft); }
       .loai-summary strong { color: var(--ink); font-size: 14px; }
       @media (max-width: 420px) {
         .dong-options { grid-template-columns: 1fr 1fr; gap: 6px; }
-        .dong-btn { font-size: 13px; padding: 9px 6px; }
+        .dong-options-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .dong-btn { font-size: 13px; padding: 6px 4px; }
       }
       /* Bảng size cố định */
       .size-head, .size-row {
         display: grid; grid-template-columns: 84px 1fr 1fr; gap: 8px; align-items: center;
       }
-      .size-head { font-size: 12px; font-weight: 600; color: var(--ink-soft); padding: 2px 0 6px; border-bottom: 1px solid var(--line); }
-      .size-row { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+      .size-head { font-size: 12px; font-weight: 600; color: var(--ink-soft); padding: 2px 0 5px; border-bottom: 1px solid var(--line); }
+      .size-row { padding: 4px 0; border-bottom: 1px dashed var(--line); }
       .size-row:last-child { border-bottom: none; }
       .size-name { font-weight: 700; font-size: 14px; }
       .size-row input { text-align: center; }
@@ -194,11 +192,10 @@
         .item-row .cell label { display: block; margin-bottom: 3px; }
         .item-row .btn-del { grid-row: 1; grid-column: 4; align-self: end; }
         .item-row .cell { display: flex; flex-direction: column; min-width: 0; }
-        .loai-row { max-width: none; }
       }
       .rows-foot {
         display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-        gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+        gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
       }
       .btn-add {
         min-height: 42px; padding: 8px 14px;
@@ -209,11 +206,11 @@
       .btn-add:disabled { opacity: 0.45; cursor: default; }
       .total { margin: 0; font-size: 14px; }
       .total strong { font-size: 16px; font-variant-numeric: tabular-nums; }
-      .max-note { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+      .max-note { margin: 5px 0 0; font-size: 12.5px; color: var(--ink-soft); }
 
       /* Banner + xác nhận */
       .banner {
-        border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px;
+        border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 13.5px;
       }
       .banner.error { background: var(--danger-bg); border: 1px solid var(--danger); }
       .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
@@ -222,32 +219,32 @@
       .banner li { margin: 2px 0; }
       .success {
         background: var(--ok-bg); border: 1px solid var(--ok-line);
-        border-radius: 10px; padding: 16px; margin-bottom: 12px; text-align: center;
+        border-radius: 10px; padding: 12px; margin-bottom: 10px; text-align: center;
       }
       .success .s-title { font-size: 16px; font-weight: 700; color: var(--ok); margin: 0 0 6px; }
       .success .s-code { margin: 0 0 12px; font-size: 14px; }
       .success .s-code strong { font-size: 17px; letter-spacing: 0.02em; }
       .btn-again {
-        min-height: 42px; padding: 9px 18px;
+        min-height: 40px; padding: 8px 16px;
         border: none; border-radius: 8px; cursor: pointer;
         background: var(--ok); color: #fff; font: inherit; font-weight: 600;
       }
 
       /* Phiếu xác nhận A4 */
-      .phieu-section { margin-bottom: 12px; }
+      .phieu-section { margin-bottom: 10px; }
       .phieu-actions {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-        margin-bottom: 10px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        margin-bottom: 8px;
       }
       .btn-pdf {
-        min-height: 42px; padding: 9px 18px;
+        min-height: 40px; padding: 8px 16px;
         border: none; border-radius: 8px; cursor: pointer;
         background: var(--accent); color: var(--accent-ink);
         font: inherit; font-weight: 700; font-size: 14px;
       }
       .btn-pdf:disabled { opacity: 0.6; cursor: default; }
       .btn-again-outline {
-        min-height: 42px; padding: 9px 16px;
+        min-height: 40px; padding: 8px 16px;
         border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
         background: var(--card); color: var(--ink);
         font: inherit; font-weight: 600; font-size: 14px;
@@ -294,6 +291,9 @@
       }
       .phieu-table thead th { background: #f3f4f6; font-weight: 700; }
       .phieu-table td.c-size { font-weight: 600; }
+      .phieu-table tr.phieu-group td {
+        background: #e5e7eb; font-weight: 700; text-align: left; font-size: 13.5px;
+      }
       .phieu-table tfoot td { font-weight: 700; background: #f9fafb; }
       .phieu-table tfoot td.t-label { text-align: right; }
       .phieu-note-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
@@ -315,13 +315,34 @@
       }
 
       .submit {
-        width: 100%; min-height: 42px; padding: 10px 16px;
+        display: block; width: 100%; max-width: 420px; margin: 0 auto;
+        min-height: 40px; padding: 8px 16px;
         border: none; border-radius: 9px; cursor: pointer;
         background: var(--accent); color: var(--accent-ink);
         font: inherit; font-size: 15px; font-weight: 700;
       }
       .submit:disabled { opacity: 0.6; cursor: default; }
-      button { min-height: 36px; }
+      button { min-height: 34px; }
+
+      /* In đơn đặt hàng: chỉ hiện tờ đơn, khổ A4 gọn 1 trang */
+      @page { size: A4; margin: 12mm; }
+      @media print {
+        body { background: #ffffff; padding: 0; }
+        .wrap { max-width: none; padding: 0; }
+        header, #banner, #successBox, #regForm, .phieu-actions { display: none !important; }
+        .phieu-section { margin: 0; }
+        .phieu-paper {
+          border: none; box-shadow: none; max-width: none; width: 100%;
+          padding: 0; font-size: 13.5px;
+          -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+        .phieu-title { font-size: 21px; }
+        .phieu-meta { margin: 14px 0 12px; padding: 8px 0; }
+        .phieu-h3 { margin: 12px 0 6px; }
+        .phieu-info th, .phieu-info td, .phieu-table th, .phieu-table td { padding: 5px 8px; }
+        .phieu-sign { margin-top: 22px; }
+        .sign-space { height: 72px; }
+      }
     </style>
   </head>
   <body>
@@ -339,15 +360,16 @@
         <button id="btnAgain" class="btn-again" type="button">Đăng ký thêm</button>
       </div>
 
-      <section id="phieuSection" class="phieu-section" hidden aria-label="Phiếu đăng ký đồng phục">
+      <section id="phieuSection" class="phieu-section" hidden aria-label="Đơn đặt hàng đồng phục">
         <div class="phieu-actions">
+          <button id="btnPrint" class="btn-pdf" type="button">In đơn đặt hàng</button>
           <button id="btnPdf" class="btn-pdf" type="button">Xuất PDF</button>
           <button id="btnAgain2" class="btn-again-outline" type="button">Đăng ký thêm</button>
           <span id="pdfMsg" class="pdf-msg" role="status"></span>
         </div>
         <div class="phieu-scroll">
           <div id="phieuPaper" class="phieu-paper">
-            <h2 class="phieu-title">Phiếu đăng ký đồng phục</h2>
+            <h2 class="phieu-title">Đơn đặt hàng đồng phục</h2>
             <p class="phieu-subtitle">HUB đăng ký với Phòng Hành chính Miền Nam</p>
             <div class="phieu-meta">
               <span>Mã đơn: <strong id="phieuMaDon">—</strong></span>
@@ -438,39 +460,39 @@
 
           <div class="field dong-row" id="dongWrap">
             <label>Dòng áo <span class="req">*</span></label>
-            <div class="dong-options" role="radiogroup" aria-label="Dòng áo">
-              <button type="button" class="dong-btn" data-dong="winlife" aria-pressed="false">WinMart+<span class="dong-sub">(Áo Winlife)</span></button>
-              <button type="button" class="dong-btn" data-dong="cvs" aria-pressed="false">Áo CVS</button>
+            <div class="dong-options dong-options-3" role="radiogroup" aria-label="Dòng áo">
+              <button type="button" class="dong-btn" data-dong="Áo WinMart+" aria-pressed="false">Áo WinMart+</button>
+              <button type="button" class="dong-btn" data-dong="Áo Winlife" aria-pressed="false">Áo Winlife</button>
+              <button type="button" class="dong-btn" data-dong="Áo Win ON" aria-pressed="false">Áo Win ON</button>
             </div>
           </div>
 
-          <div class="field dong-row" id="gioiWrap" hidden>
-            <label>Chọn áo <span class="req">*</span></label>
-            <div class="dong-options" role="radiogroup" aria-label="Áo Nam hay Áo Nữ">
-              <button type="button" class="dong-btn" data-gioi="Nam" aria-pressed="false">Áo Nam</button>
-              <button type="button" class="dong-btn" data-gioi="Nữ" aria-pressed="false">Áo Nữ</button>
+          <div class="field dong-row" id="loaiWrap">
+            <label>Loại áo <span class="req">*</span></label>
+            <div class="dong-options" role="group" aria-label="Áo Thun Nam, Áo Thun Nữ — chọn một hoặc cả hai">
+              <button type="button" class="dong-btn" data-thun="Thun Nam" aria-pressed="false">Áo Thun Nam</button>
+              <button type="button" class="dong-btn" data-thun="Thun Nữ" aria-pressed="false">Áo Thun Nữ</button>
             </div>
-          </div>
-
-          <div class="field dong-row" id="phongWrap" hidden>
-            <label>Kiểu áo <span class="req">*</span></label>
-            <div class="dong-options" role="radiogroup" aria-label="Urban hay Rural">
-              <button type="button" class="dong-btn" data-phong="Urban" aria-pressed="false">Urban</button>
-              <button type="button" class="dong-btn" data-phong="Rural" aria-pressed="false">Rural</button>
-            </div>
-          </div>
-
-          <div class="field loai-row" id="cvsFixedWrap" hidden>
-            <label>Loại áo</label>
-            <div class="cvs-fixed">Áo CVS</div>
+            <p class="field-hint">Chọn một hoặc cả hai — mỗi loại đã chọn có bảng size riêng bên dưới.</p>
           </div>
 
           <p class="loai-summary" id="loaiSummary" hidden>Loại áo: <strong id="loaiSummaryText">—</strong></p>
 
-          <div class="size-head" aria-hidden="true">
-            <span>Size</span><span>Tồn kho tại HUB</span><span>Số lượng đăng ký</span>
+          <div class="size-section" id="sizeSectionNam" hidden>
+            <h3 class="size-title" id="sizeTitleNam">Áo Thun Nam</h3>
+            <div class="size-head" aria-hidden="true">
+              <span>Size</span><span>Tồn kho tại HUB</span><span>Số lượng đăng ký</span>
+            </div>
+            <div id="sizeGridNam"></div>
           </div>
-          <div id="sizeGrid"></div>
+
+          <div class="size-section" id="sizeSectionNu" hidden>
+            <h3 class="size-title" id="sizeTitleNu">Áo Thun Nữ</h3>
+            <div class="size-head" aria-hidden="true">
+              <span>Size</span><span>Tồn kho tại HUB</span><span>Số lượng đăng ký</span>
+            </div>
+            <div id="sizeGridNu"></div>
+          </div>
           <div class="rows-foot">
             <p class="total" style="margin-left:auto">Tổng số lượng đăng ký: <strong id="totalQty">0</strong></p>
           </div>
@@ -481,7 +503,7 @@
           <h2><span class="step">3</span> Ghi chú</h2>
           <div class="field">
             <label for="ghiChu">Ghi chú (không bắt buộc)</label>
-            <textarea id="ghiChu" rows="3" placeholder="Ví dụ: nhân viên mới / áo hỏng / đổi size..."></textarea>
+            <textarea id="ghiChu" rows="2" placeholder="Ví dụ: nhân viên mới / áo hỏng / đổi size..."></textarea>
           </div>
         </section>
 
@@ -498,7 +520,8 @@
       // Để trống cho tới khi deploy Apps Script xong thì điền URL thật vào đây.
       const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
 
-      var LOAI_AO = ["Áo Urban Nam", "Áo Urban Nữ", "Áo Rural Nam", "Áo Rural Nữ", "Áo CVS"];
+      var LOAI_AO = ["Áo WinMart+ Thun Nam", "Áo WinMart+ Thun Nữ", "Áo Winlife Thun Nam", "Áo Winlife Thun Nữ", "Áo Win ON Thun Nam", "Áo Win ON Thun Nữ"];
+      var THUN_TYPES = ["Thun Nam", "Thun Nữ"];
       var SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
       var MAX_ROWS = 20;
 
@@ -513,16 +536,24 @@
       var sending = false;
       var lastMaDon = "";
       var lastPayload = null;
-      var selectedDong = "";   // "winlife" | "cvs" | ""
-      var selectedGioi = "";   // "Nam" | "Nữ" | ""
-      var selectedPhong = "";  // "Urban" | "Rural" | ""
+      var selectedDong = "";   // "Áo WinMart+" | "Áo Winlife" | "Áo Win ON" | ""
+      // Bước 2 chọn độc lập từng nút: HUB có thể lấy cả Thun Nam lẫn Thun Nữ.
+      var selectedThun = { "Thun Nam": false, "Thun Nữ": false };
 
-      function getFinalLoaiAo() {
-        if (selectedDong === "cvs") return "Áo CVS";
-        if (selectedDong === "winlife" && selectedGioi && selectedPhong) {
-          return "Áo " + selectedPhong + " " + selectedGioi;
-        }
-        return "";
+      function getSelectedThunList() {
+        return THUN_TYPES.filter(function (t) { return selectedThun[t]; });
+      }
+
+      // Loại áo cuối cùng của 1 loại thun, vd "Áo WinMart+ Thun Nam".
+      // Chưa chọn Dòng áo thì trả "" (chưa đủ để gửi / tra tồn kho).
+      function getLoaiAoFor(thun) {
+        if (!selectedDong || !thun) return "";
+        return selectedDong + " " + thun;
+      }
+
+      // Tên hiện cho HUB thấy, kể cả khi chưa chọn Dòng áo (vd "Áo Thun Nam").
+      function displayLoaiAoFor(thun) {
+        return getLoaiAoFor(thun) || ("Áo " + thun);
       }
 
       var el = {
@@ -533,14 +564,17 @@
         sdt: document.getElementById("sdt"),
         ghiChu: document.getElementById("ghiChu"),
         dongWrap: document.getElementById("dongWrap"),
-        gioiWrap: document.getElementById("gioiWrap"),
-        phongWrap: document.getElementById("phongWrap"),
-        cvsFixedWrap: document.getElementById("cvsFixedWrap"),
+        loaiWrap: document.getElementById("loaiWrap"),
         loaiSummary: document.getElementById("loaiSummary"),
         loaiSummaryText: document.getElementById("loaiSummaryText"),
         suggest: document.getElementById("hubSuggest"),
         hubMsg: document.getElementById("hubMsg"),
-        sizeGrid: document.getElementById("sizeGrid"),
+        sizeSectionNam: document.getElementById("sizeSectionNam"),
+        sizeSectionNu: document.getElementById("sizeSectionNu"),
+        sizeTitleNam: document.getElementById("sizeTitleNam"),
+        sizeTitleNu: document.getElementById("sizeTitleNu"),
+        sizeGridNam: document.getElementById("sizeGridNam"),
+        sizeGridNu: document.getElementById("sizeGridNu"),
         totalQty: document.getElementById("totalQty"),
         btnSubmit: document.getElementById("btnSubmit"),
         banner: document.getElementById("banner"),
@@ -549,6 +583,7 @@
         btnAgain: document.getElementById("btnAgain"),
         phieuSection: document.getElementById("phieuSection"),
         phieuPaper: document.getElementById("phieuPaper"),
+        btnPrint: document.getElementById("btnPrint"),
         btnPdf: document.getElementById("btnPdf"),
         btnAgain2: document.getElementById("btnAgain2"),
         pdfMsg: document.getElementById("pdfMsg"),
@@ -564,6 +599,19 @@
         phieuGhiChuWrap: document.getElementById("phieuGhiChuWrap"),
         phieuGhiChu: document.getElementById("phieuGhiChu")
       };
+
+      function sizeGridFor(thun) {
+        return thun === "Thun Nữ" ? el.sizeGridNu : el.sizeGridNam;
+      }
+      function sizeSectionFor(thun) {
+        return thun === "Thun Nữ" ? el.sizeSectionNu : el.sizeSectionNam;
+      }
+      function sizeTitleFor(thun) {
+        return thun === "Thun Nữ" ? el.sizeTitleNu : el.sizeTitleNam;
+      }
+      function allSizeRows() {
+        return el.form.querySelectorAll(".size-row");
+      }
 
       // Bỏ dấu tiếng Việt + thường hoá để tìm kiếm không phân biệt hoa thường / dấu.
       function norm(s) {
@@ -765,7 +813,7 @@
       }
 
       function rowTonkhoValue(row) {
-        var loai = getFinalLoaiAo();
+        var loai = getLoaiAoFor(row.getAttribute("data-thun"));
         var size = row.getAttribute("data-size");
         if (!selectedHub || !tonkhoMap || !loai || !size) return null;
         var key = loai + "|" + size;
@@ -789,7 +837,7 @@
       // Khi đổi loại áo: ép cập nhật lại tồn kho điền sẵn cho mọi size
       // (kể cả ô đang giữ số tự điền của loại áo cũ).
       function refreshTonkhoForNewLoai() {
-        var rows = el.sizeGrid.querySelectorAll(".size-row");
+        var rows = allSizeRows();
         for (var i = 0; i < rows.length; i++) {
           var row = rows[i];
           var inp = row.querySelector(".f-tonkho");
@@ -809,11 +857,11 @@
       }
 
       function updateAllTonkho() {
-        var rows = el.sizeGrid.querySelectorAll(".size-row");
+        var rows = allSizeRows();
         for (var i = 0; i < rows.length; i++) updateRowTonkho(rows[i]);
       }
 
-      /* ---------- Chọn loại áo theo 3 bước ---------- */
+      /* ---------- Chọn áo theo 2 bước ---------- */
 
       function buildOptions(select, values, placeholder) {
         var opt = document.createElement("option");
@@ -838,20 +886,23 @@
 
       function syncLoaiUI() {
         setPressed(el.dongWrap, "data-dong", selectedDong);
-        setPressed(el.gioiWrap, "data-gioi", selectedGioi);
-        setPressed(el.phongWrap, "data-phong", selectedPhong);
-        var isWin = selectedDong === "winlife";
-        var isCvs = selectedDong === "cvs";
-        el.gioiWrap.hidden = !isWin;
-        el.phongWrap.hidden = !isWin;
-        el.cvsFixedWrap.hidden = !isCvs;
-        var fin = getFinalLoaiAo();
-        if (fin) {
-          el.loaiSummaryText.textContent = fin;
+        var btns = el.loaiWrap.querySelectorAll(".dong-btn");
+        for (var i = 0; i < btns.length; i++) {
+          var on = !!selectedThun[btns[i].getAttribute("data-thun")];
+          btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        THUN_TYPES.forEach(function (thun) {
+          sizeSectionFor(thun).hidden = !selectedThun[thun];
+          sizeTitleFor(thun).textContent = displayLoaiAoFor(thun);
+        });
+        var chosen = getSelectedThunList();
+        if (chosen.length) {
+          el.loaiSummaryText.textContent = chosen.map(displayLoaiAoFor).join(" • ");
           el.loaiSummary.hidden = false;
         } else {
           el.loaiSummary.hidden = true;
         }
+        updateTotal();
       }
 
       function onLoaiChanged() {
@@ -859,59 +910,50 @@
         refreshTonkhoForNewLoai();
       }
 
-      // Bước 1: Dòng áo — đổi thì reset Nam/Nữ + Urban/Rural
+      // Bước 1: Dòng áo — chọn 1 trong 3; đổi dòng thì cập nhật tồn kho cả hai bảng
       el.dongWrap.querySelectorAll(".dong-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var v = btn.getAttribute("data-dong");
           if (selectedDong === v) return;
           selectedDong = v;
-          selectedGioi = "";
-          selectedPhong = "";
           el.dongWrap.classList.remove("invalid");
-          el.gioiWrap.classList.remove("invalid");
-          el.phongWrap.classList.remove("invalid");
           onLoaiChanged();
         });
       });
-      // Bước 2: Nam / Nữ — đổi thì reset Urban/Rural
-      el.gioiWrap.querySelectorAll(".dong-btn").forEach(function (btn) {
+      // Bước 2: Loại áo — bật/tắt độc lập từng nút, chọn được cả hai
+      el.loaiWrap.querySelectorAll(".dong-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          var v = btn.getAttribute("data-gioi");
-          if (selectedGioi === v) return;
-          selectedGioi = v;
-          selectedPhong = "";
-          el.gioiWrap.classList.remove("invalid");
-          el.phongWrap.classList.remove("invalid");
-          onLoaiChanged();
-        });
-      });
-      // Bước 3: Urban / Rural
-      el.phongWrap.querySelectorAll(".dong-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          selectedPhong = btn.getAttribute("data-phong");
-          el.phongWrap.classList.remove("invalid");
+          var v = btn.getAttribute("data-thun");
+          selectedThun[v] = !selectedThun[v];
+          if (getSelectedThunList().length) el.loaiWrap.classList.remove("invalid");
           onLoaiChanged();
         });
       });
 
-      /* ---------- Bảng size cố định M–5XL ---------- */
+      /* ---------- Bảng size cố định M–5XL, riêng cho từng loại đã chọn ---------- */
 
+      // Tổng cộng cả hai bảng, chỉ tính loại đang được chọn.
       function updateTotal() {
         var total = 0;
-        var inputs = el.sizeGrid.querySelectorAll(".f-qty");
-        for (var i = 0; i < inputs.length; i++) {
-          var n = parseInt(inputs[i].value, 10);
-          if (!isNaN(n) && n > 0) total += n;
-        }
+        getSelectedThunList().forEach(function (thun) {
+          var inputs = sizeGridFor(thun).querySelectorAll(".f-qty");
+          for (var i = 0; i < inputs.length; i++) {
+            var n = parseInt(inputs[i].value, 10);
+            if (!isNaN(n) && n > 0) total += n;
+          }
+        });
         el.totalQty.textContent = total;
       }
 
       function buildSizeGrid() {
-        el.sizeGrid.innerHTML = "";
+        THUN_TYPES.forEach(function (thun) {
+        var grid = sizeGridFor(thun);
+        grid.innerHTML = "";
         SIZES.forEach(function (size) {
           var row = document.createElement("div");
           row.className = "size-row";
           row.setAttribute("data-size", size);
+          row.setAttribute("data-thun", thun);
           row._tonkhoAuto = "";
 
           var name = document.createElement("div");
@@ -924,7 +966,7 @@
           inpTon.className = "f-tonkho";
           inpTon.placeholder = "0";
           inpTon.setAttribute("autocomplete", "off");
-          inpTon.setAttribute("aria-label", "Tồn kho tại HUB size " + size);
+          inpTon.setAttribute("aria-label", "Tồn kho tại HUB Áo " + thun + " size " + size);
 
           var inpQty = document.createElement("input");
           inpQty.type = "text";
@@ -932,7 +974,7 @@
           inpQty.className = "f-qty";
           inpQty.placeholder = "0";
           inpQty.setAttribute("autocomplete", "off");
-          inpQty.setAttribute("aria-label", "Số lượng đăng ký size " + size);
+          inpQty.setAttribute("aria-label", "Số lượng đăng ký Áo " + thun + " size " + size);
 
           row.appendChild(name);
           row.appendChild(inpTon);
@@ -949,13 +991,14 @@
             updateTotal();
           });
 
-          el.sizeGrid.appendChild(row);
+          grid.appendChild(row);
+        });
         });
         updateTotal();
       }
 
       function clearSizeInputs() {
-        var rows = el.sizeGrid.querySelectorAll(".size-row");
+        var rows = allSizeRows();
         for (var i = 0; i < rows.length; i++) {
           rows[i]._tonkhoAuto = "";
           var ton = rows[i].querySelector(".f-tonkho");
@@ -1002,60 +1045,53 @@
           setInvalid(el.sdt, true);
         } else setInvalid(el.sdt, false);
 
-        // Các bước chọn loại áo
+        // Bước 1: Dòng áo; Bước 2: Loại áo (chọn ít nhất 1, chọn cả hai được)
         if (!selectedDong) {
-          errors.push("Dòng áo (WinMart+ / Áo CVS)");
+          errors.push("Dòng áo (Áo WinMart+ / Áo Winlife / Áo Win ON)");
           el.dongWrap.classList.add("invalid");
-        } else {
-          el.dongWrap.classList.remove("invalid");
-          if (selectedDong === "winlife") {
-            if (!selectedGioi) {
-              errors.push("Áo Nam / Áo Nữ");
-              el.gioiWrap.classList.add("invalid");
-            } else el.gioiWrap.classList.remove("invalid");
-            if (!selectedPhong) {
-              errors.push("Kiểu áo (Urban / Rural)");
-              el.phongWrap.classList.add("invalid");
-            } else el.phongWrap.classList.remove("invalid");
-          } else {
-            el.gioiWrap.classList.remove("invalid");
-            el.phongWrap.classList.remove("invalid");
-          }
-        }
+        } else el.dongWrap.classList.remove("invalid");
+        var chosenThun = getSelectedThunList();
+        if (!chosenThun.length) {
+          errors.push("Loại áo (Áo Thun Nam / Áo Thun Nữ — chọn ít nhất 1)");
+          el.loaiWrap.classList.add("invalid");
+        } else el.loaiWrap.classList.remove("invalid");
 
-        // Bảng size: ít nhất 1 size có số lượng > 0; size đó phải có tồn kho
-        var srows = el.sizeGrid.querySelectorAll(".size-row");
-        var anyQty = false;
-        for (var i = 0; i < srows.length; i++) {
-          var r = srows[i];
-          var sz = r.getAttribute("data-size");
-          var ton = r.querySelector(".f-tonkho");
-          var qty = r.querySelector(".f-qty");
-          var qRaw = qty.value.trim();
-          var q = parseInt(qRaw, 10);
-          var hasQty = qRaw !== "" && !isNaN(q) && q > 0;
-          if (qRaw !== "" && (isNaN(q) || q < 0)) {
-            errors.push("Size " + sz + ": Số lượng đăng ký");
-            setInvalid(qty, true);
-          } else setInvalid(qty, false);
-          var tkRaw = ton.value.trim();
-          var tk = parseInt(tkRaw, 10);
-          if (tkRaw !== "" && (isNaN(tk) || tk < 0)) {
-            errors.push("Size " + sz + ": Tồn kho tại HUB");
-            setInvalid(ton, true);
-          } else if (hasQty) {
-            anyQty = true;
-            if (tkRaw === "" || isNaN(tk) || tk < 0) {
-              errors.push("Size " + sz + ": Tồn kho tại HUB (size có đăng ký thì phải nhập tồn kho)");
+        // Mỗi loại đã chọn: ít nhất 1 size số lượng > 0; size đó phải nhập tồn kho
+        chosenThun.forEach(function (thun) {
+          var loaiName = displayLoaiAoFor(thun);
+          var srows = sizeGridFor(thun).querySelectorAll(".size-row");
+          var anyQty = false;
+          for (var i = 0; i < srows.length; i++) {
+            var r = srows[i];
+            var sz = r.getAttribute("data-size");
+            var ton = r.querySelector(".f-tonkho");
+            var qty = r.querySelector(".f-qty");
+            var qRaw = qty.value.trim();
+            var q = parseInt(qRaw, 10);
+            var hasQty = qRaw !== "" && !isNaN(q) && q > 0;
+            if (qRaw !== "" && (isNaN(q) || q < 0)) {
+              errors.push(loaiName + " — Size " + sz + ": Số lượng đăng ký");
+              setInvalid(qty, true);
+            } else setInvalid(qty, false);
+            var tkRaw = ton.value.trim();
+            var tk = parseInt(tkRaw, 10);
+            if (tkRaw !== "" && (isNaN(tk) || tk < 0)) {
+              errors.push(loaiName + " — Size " + sz + ": Tồn kho tại HUB");
               setInvalid(ton, true);
-            } else setInvalid(ton, false);
-          } else {
-            setInvalid(ton, false);
+            } else if (hasQty) {
+              anyQty = true;
+              if (tkRaw === "" || isNaN(tk) || tk < 0) {
+                errors.push(loaiName + " — Size " + sz + ": Tồn kho tại HUB (size có đăng ký thì phải nhập tồn kho)");
+                setInvalid(ton, true);
+              } else setInvalid(ton, false);
+            } else {
+              setInvalid(ton, false);
+            }
           }
-        }
-        if (!anyQty) {
-          errors.push("Số lượng đăng ký (chưa có size nào có số lượng lớn hơn 0)");
-        }
+          if (!anyQty) {
+            errors.push(loaiName + ": Số lượng đăng ký (chưa có size nào có số lượng lớn hơn 0)");
+          }
+        });
 
         return errors;
       }
@@ -1118,12 +1154,27 @@
         el.phieuTenHub.textContent = payload.tenHUB || "—";
         el.phieuNguoiLienHe.textContent = payload.nguoiLienHe || "—";
         el.phieuSdt.textContent = payload.sdt || "—";
-        var loai = (payload.items && payload.items.length) ? payload.items[0].loaiAo : getFinalLoaiAo();
-        el.phieuLoaiAo.textContent = loai || "—";
+        var loaiList = [];
+        (payload.items || []).forEach(function (it) {
+          if (it.loaiAo && loaiList.indexOf(it.loaiAo) === -1) loaiList.push(it.loaiAo);
+        });
+        el.phieuLoaiAo.textContent = loaiList.length ? loaiList.join(" • ") : "—";
         el.phieuTbody.innerHTML = "";
         var total = 0;
+        var lastLoai = null;
         (payload.items || []).forEach(function (it, idx) {
           total += Number(it.soLuong) || 0;
+          // Nhóm theo loại áo: chèn dòng tiêu đề khi đổi loại (Nam / Nữ)
+          if (it.loaiAo !== lastLoai) {
+            lastLoai = it.loaiAo;
+            var trGroup = document.createElement("tr");
+            trGroup.className = "phieu-group";
+            var tdGroup = document.createElement("td");
+            tdGroup.colSpan = 4;
+            tdGroup.textContent = it.loaiAo || "—";
+            trGroup.appendChild(tdGroup);
+            el.phieuTbody.appendChild(trGroup);
+          }
           var tr = document.createElement("tr");
           var tdStt = document.createElement("td");
           tdStt.textContent = idx + 1;
@@ -1187,7 +1238,7 @@
             x = (pageW - imgW) / 2;
           }
           pdf.addImage(imgData, "JPEG", x, y, imgW, imgH);
-          pdf.save("Phieu-dang-ky-dong-phuc-" + lastMaDon + ".pdf");
+          pdf.save("Don-dat-hang-dong-phuc-" + lastMaDon + ".pdf");
           el.btnPdf.disabled = false;
           el.btnPdf.textContent = oldText;
         }).catch(function () {
@@ -1199,25 +1250,29 @@
       }
 
       if (el.btnPdf) el.btnPdf.addEventListener("click", exportPdf);
+      if (el.btnPrint) el.btnPrint.addEventListener("click", function () { window.print(); });
 
       /* ---------- Gửi đăng ký ---------- */
 
       function buildPayload() {
         var hub = findHubByMa(el.maHub.value);
-        var finLoai = getFinalLoaiAo();
         var items = [];
-        var rows = el.sizeGrid.querySelectorAll(".size-row");
-        for (var i = 0; i < rows.length; i++) {
-          var r = rows[i];
-          var q = parseInt(r.querySelector(".f-qty").value, 10);
-          if (isNaN(q) || q <= 0) continue;
-          items.push({
-            loaiAo: finLoai,
-            size: r.getAttribute("data-size"),
-            soLuong: q,
-            tonKho: (function () { var tv = parseInt(r.querySelector(".f-tonkho").value, 10); return isNaN(tv) ? "" : tv; })()
-          });
-        }
+        // Cả hai loại nếu chọn cả hai, loaiAo tương ứng từng loại, một lần gửi một mã đơn
+        getSelectedThunList().forEach(function (thun) {
+          var finLoai = getLoaiAoFor(thun);
+          var rows = sizeGridFor(thun).querySelectorAll(".size-row");
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            var q = parseInt(r.querySelector(".f-qty").value, 10);
+            if (isNaN(q) || q <= 0) continue;
+            items.push({
+              loaiAo: finLoai,
+              size: r.getAttribute("data-size"),
+              soLuong: q,
+              tonKho: (function () { var tv = parseInt(r.querySelector(".f-tonkho").value, 10); return isNaN(tv) ? "" : tv; })()
+            });
+          }
+        });
         return {
           maHUB: hub ? hub.ma : el.maHub.value.trim(),
           tenHUB: el.tenHub.value.trim() || (hub ? hub.ten : ""),
@@ -1298,11 +1353,9 @@
         el.sdt.value = "";
         el.ghiChu.value = "";
         selectedDong = "";
-        selectedGioi = "";
-        selectedPhong = "";
+        selectedThun = { "Thun Nam": false, "Thun Nữ": false };
         el.dongWrap.classList.remove("invalid");
-        el.gioiWrap.classList.remove("invalid");
-        el.phongWrap.classList.remove("invalid");
+        el.loaiWrap.classList.remove("invalid");
         syncLoaiUI();
         el.hubMsg.hidden = true;
         selectedHub = null;
