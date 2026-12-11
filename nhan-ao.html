@@ -112,7 +112,7 @@
       <div><label for="chucDanh">Chức danh</label><datalist id="dsChucDanh"><option>Quản Lý Khu vực</option><option>Nhân Viên Bán hàng</option><option>Cửa hàng Trưởng</option><option>Cửa hàng phó</option><option>Nhân viên bán hàng cấp 3</option></datalist><input id="chucDanh" type="text" placeholder="Ví dụ: Quản Lý Khu vực" list="dsChucDanh"></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <div><label for="ngayVaoLam">Ngày vào làm</label><input id="ngayVaoLam" type="text" placeholder="dd/mm/yyyy"></div>
+      <div><label for="ngayVaoLam">Ngày vào làm</label><input id="ngayVaoLam" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></div>
       <div><label for="soLuong">Số lượng áo</label><input id="soLuong" type="text" inputmode="numeric" value="2"></div>
     </div>
     <div class="row" style="margin-top:10px">
@@ -142,6 +142,13 @@
     renderThemeBtn();
   });
   renderThemeBtn();
+
+  document.getElementById("ngayVaoLam").addEventListener("input", function () {
+    var v = this.value.replace(/\D/g, "").slice(0, 8);
+    if (v.length > 4) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
+    else if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2);
+    this.value = v;
+  });
   document.getElementById("btnGui").addEventListener("click", function () {
     var maNV = document.getElementById("maNV").value.trim();
     var hoTenNV = document.getElementById("hoTenNV").value.trim();
@@ -151,11 +158,13 @@
     document.getElementById("maNV").value = maNV;
     if (!hoTenNV || !maCuaHang) { status.textContent = "Vui lòng nhập họ tên và mã cửa hàng."; status.className = "status err"; return; }
     if (!/^[A-Za-z0-9]{1,4}$/.test(maCuaHang)) { status.textContent = "Mã cửa hàng tối đa 4 ký tự, gồm chữ và số."; status.className = "status err"; return; }
+    var ngayVaoLam = document.getElementById("ngayVaoLam").value.trim();
+    if (ngayVaoLam && !/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(19|20)\d{2}$/.test(ngayVaoLam)) { status.textContent = "Ngày vào làm nhập đúng định dạng dd/mm/yyyy, ví dụ 01/12/2026."; status.className = "status err"; return; }
     status.textContent = "Đang gửi…"; status.className = "status";
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
       action: "dangKyNhanAo", maNV: maNV, hoTenNV: hoTenNV, maCuaHang: maCuaHang,
       chucDanh: document.getElementById("chucDanh").value.trim(),
-      ngayVaoLam: document.getElementById("ngayVaoLam").value.trim(),
+      ngayVaoLam: ngayVaoLam,
       loaiAo: document.getElementById("loaiAo").value,
       size: document.getElementById("size").value,
       soLuong: Number(document.getElementById("soLuong").value) || 2
