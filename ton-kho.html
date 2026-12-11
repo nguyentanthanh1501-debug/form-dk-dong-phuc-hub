@@ -238,24 +238,18 @@ el("btnLuu").addEventListener("click", function () {
     items.push({ loaiAo: inp.getAttribute("data-loai"), size: inp.getAttribute("data-size"), tonKho: parseInt(inp.value, 10) || 0 });
   });
   if (!items.length) { setStatus("status", "Chưa nhập số tồn kho nào.", "err"); return; }
-  if (!pinDaNhap) {
-    var pin = window.prompt("Nhập mã PIN Hành chính để lưu tồn kho:");
-    if (pin === null) return;
-    pinDaNhap = pin.trim();
-  }
   var btn = el("btnLuu");
   btn.disabled = true;
   setStatus("status", "Đang lưu…");
   fetch(API_BASE, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "capNhatTonKho", pin: pinDaNhap, maHUB: ma, tenHUB: hub ? hub.ten : "", lyDo: el("lyDo").value.trim(), items: items })
+    body: JSON.stringify({ action: "capNhatTonKho", maHUB: ma, tenHUB: hub ? hub.ten : "", lyDo: el("lyDo").value.trim(), items: items })
   })
     .then(function (r) { return r.json(); })
     .then(function (data) {
       btn.disabled = false;
       if (!data.ok) {
-        if (String(data.error || "").indexOf("PIN") >= 0) pinDaNhap = "";
         setStatus("status", "Không lưu được: " + (data.error || "lỗi không rõ"), "err");
         return;
       }
