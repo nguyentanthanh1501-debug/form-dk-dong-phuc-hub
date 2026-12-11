@@ -126,6 +126,15 @@
     white-space: nowrap;
   }
   .btn-in:hover { background: #fff5f6; }
+  .btn-in-ncc { color: #0b7a43; border-color: #0b7a43; }
+  .btn-in-ncc:hover { background: #e9f7ee; }
+  /* Bảng đơn: cột có bề rộng tối thiểu, màn hình hẹp thì cuộn ngang thay vì ép cột */
+  table.bang-don { font-size: 13px; min-width: 1400px; }
+  table.bang-don th, table.bang-don td { padding: 7px 8px; }
+  table.bang-don .ma-don { font-size: 12.5px; white-space: nowrap; }
+  table.bang-don .thoi-gian { white-space: nowrap; }
+  .chi-tiet-size div { white-space: nowrap; }
+  .chi-tiet-size div + div { margin-top: 2px; }
   .hanh-dong { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
   .btn-hanh-dong {
     padding: 3px 10px;
@@ -142,6 +151,10 @@
   /* ===== Tờ đơn đặt hàng (chỉ hiện khi in) — thu gọn vừa đúng 1 trang A4,
          kể cả đơn 2 loại áo × 7 size + địa chỉ giao hàng + ghi chú ===== */
   #vungIn { display: none; }
+  .to-don, .to-don * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .to-don {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #1f2430;
@@ -154,23 +167,29 @@
     font-size: 19px;
     font-weight: 800;
     letter-spacing: .02em;
-    color: #1f2430;
+    color: #c8102e;
   }
-  .to-don .phu { margin: 2px 0 0; text-align: center; color: #3c4453; font-size: 12.5px; }
-  .to-don .duong-ke { border: none; border-top: 2px solid #1f2430; margin: 8px 0 6px; }
+  .to-don .phu { margin: 2px 0 0; text-align: center; color: #5b6472; font-size: 12.5px; }
+  .to-don .duong-ke { border: none; border-top: 2px solid #c8102e; margin: 8px 0 6px; }
   .to-don .meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
-  .to-don h3 { margin: 10px 0 4px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+  .to-don h3 {
+    margin: 8px 0 4px; padding-bottom: 2px;
+    font-size: 12.5px; font-weight: 800; letter-spacing: .02em;
+    color: #0b7a43; border-bottom: 1.5px solid #0b7a43;
+  }
   .to-don .loai-ao { margin: 6px 0 3px; }
+  .to-don .loai-ao strong { color: #0b7a43; }
   .to-don table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .to-don th, .to-don td { border: 1px solid #9aa3b2; padding: 3px 6px; }
-  .to-don th { background: #f1f3f6; text-align: center; text-transform: none; letter-spacing: 0; color: #1f2430; font-size: 12.5px; }
-  .to-don td.nhan { font-weight: 700; width: 150px; background: #f8f9fb; }
+  .to-don th { background: #0b7a43; text-align: center; text-transform: none; letter-spacing: 0; color: #fff; font-size: 12.5px; }
+  .to-don td.nhan { font-weight: 700; width: 150px; background: #e8f0ec; }
   .to-don td.can-giua, .to-don th.can-giua { text-align: center; }
-  .to-don tr.tong td { font-weight: 800; background: #f8f9fb; }
+  .to-don tr.tong td { font-weight: 800; background: #e9f7ee; }
+  .to-don tr.tong .so-tong { color: #c8102e; }
   .to-don .ghi-chu { margin: 6px 0 0; }
   .to-don .ky-ten { display: flex; gap: 24px; margin-top: 14px; text-align: center; page-break-inside: avoid; }
   .to-don .ky-ten > div { flex: 1; }
-  .to-don .ky-ten .chuc-danh { font-weight: 800; font-size: 12px; }
+  .to-don .ky-ten .chuc-danh { font-weight: 800; font-size: 12px; color: #c8102e; }
   .to-don .ky-ten .huong-dan { font-style: italic; color: #3c4453; font-size: 11.5px; margin-top: 1px; }
   .to-don .ky-ten .ho-ten { margin-top: 52px; text-align: left; padding-left: 8px; }
 
@@ -250,7 +269,20 @@
   <section class="panel">
     <h2><span class="num">1</span>Đơn đăng ký</h2>
     <div class="table-scroll">
-      <table>
+      <table class="bang-don">
+        <colgroup>
+          <col style="min-width:118px">
+          <col style="min-width:108px">
+          <col style="min-width:170px">
+          <col style="min-width:130px">
+          <col style="min-width:150px">
+          <col style="min-width:230px">
+          <col style="min-width:64px">
+          <col style="min-width:108px">
+          <col style="min-width:110px">
+          <col style="min-width:160px">
+          <col style="min-width:210px">
+        </colgroup>
         <thead>
           <tr>
             <th>Mã đơn</th>
@@ -493,6 +525,32 @@ function nutHanhDong(don) {
   return ""; // Đã xác nhận / Hủy / trạng thái khác: không có nút đổi trạng thái
 }
 
+// Rút gọn tên loại áo cho cột Chi tiết size: bỏ tiền tố dòng áo
+// ("Áo WinMart+ Thun Nam" -> "Thun Nam").
+function tenLoaiAoNgan(loaiAo) {
+  return String(loaiAo || "—").replace(/^Áo\s+(WinMart\+|Winlife|Win ON)\s+/, "");
+}
+
+// Chi tiết size gom theo loại áo, mỗi loại 1 dòng: "Thun Nam: M×10, L×10, ..."
+function chiTietSizeGom(don) {
+  var nhom = {};
+  var thuTu = [];
+  don.chiTiet.forEach(function (c) {
+    var loai = c.loaiAo || "—";
+    if (!nhom[loai]) { nhom[loai] = []; thuTu.push(loai); }
+    nhom[loai].push(c);
+  });
+  // Nếu rút gọn làm trùng tên 2 loại khác nhau thì giữ tên đầy đủ.
+  var tenNgan = thuTu.map(tenLoaiAoNgan);
+  var trung = tenNgan.some(function (ten, i) { return tenNgan.indexOf(ten) !== i; });
+  return thuTu.map(function (loai, i) {
+    var cacSize = nhom[loai].map(function (c) {
+      return esc(c.size) + "×" + dinhDangSo(c.soLuong);
+    }).join(", ");
+    return "<div><strong>" + esc(trung ? loai : tenNgan[i]) + ":</strong> " + cacSize + "</div>";
+  }).join("");
+}
+
 function veBangDon() {
   var tuKhoa = el("timKiem").value.trim().toLowerCase();
   var locTT = el("locTrangThai").value;
@@ -516,9 +574,10 @@ function veBangDon() {
   el("donTrong").hidden = true;
 
   tbody.innerHTML = danhSach.map(function (don) {
-    var chiTiet = don.chiTiet.map(function (c) {
-      return esc(c.size) + " × " + dinhDangSo(c.soLuong);
-    }).join(", ");
+    var chiTiet = chiTietSizeGom(don);
+    var cacLoaiAo = Object.keys(don.loaiAoSet).map(function (loai) {
+      return "<div>" + esc(loai) + "</div>";
+    }).join("");
     var badges = don.cacTrangThai.map(function (tt) {
       return '<span class="badge ' + lopBadge(tt) + '">' + esc(tt) + "</span>";
     }).join(" ");
@@ -528,17 +587,18 @@ function veBangDon() {
       (don.maHUB ? '<div class="muted">Mã: ' + esc(don.maHUB) + "</div>" : "");
     return "<tr>" +
       '<td class="ma-don">' + esc(don.maDon) + "</td>" +
-      "<td>" + esc(hienThoiGian(don.thoiGian)) + "</td>" +
+      '<td class="thoi-gian">' + esc(hienThoiGian(don.thoiGian)) + "</td>" +
       "<td>" + hub + "</td>" +
       "<td>" + lienHe + "</td>" +
-      "<td>" + esc(don.loaiAo || "—") + "</td>" +
-      "<td>" + chiTiet + "</td>" +
+      "<td>" + (cacLoaiAo || "—") + "</td>" +
+      '<td class="chi-tiet-size">' + chiTiet + "</td>" +
       '<td class="num"><strong>' + dinhDangSo(don.tongSL) + "</strong></td>" +
       "<td>" + badges + "</td>" +
       "<td>" + esc(don.ghiChu || "") + "</td>" +
       "<td>" + esc(don.diaChiGiaoHang || "—") + "</td>" +
       '<td><div class="hanh-dong">' + nutHanhDong(don) +
-      '<button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button></div></td>' +
+      '<button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button>' +
+      '<button type="button" class="btn-in btn-in-ncc" data-in-ncc="' + esc(don.maDon) + '">In gửi NCC</button></div></td>' +
       "</tr>";
   }).join("");
 }
@@ -717,7 +777,9 @@ function hienTonKho(v) {
 }
 
 // Dựng tờ "ĐƠN ĐẶT HÀNG ĐỒNG PHỤC" của 1 đơn (giống phiếu trên form đăng ký).
-function dungToDon(don) {
+// coTonKho = false: bản gửi nhà cung cấp, bỏ cột Tồn kho tại HUB (thông tin nội bộ).
+function dungToDon(don, coTonKho) {
+  if (coTonKho === undefined) coTonKho = true;
   // Nhóm chi tiết theo Loại áo, giữ thứ tự xuất hiện đầu tiên.
   var nhom = {};
   var thuTuLoai = [];
@@ -736,17 +798,18 @@ function dungToDon(don) {
         '<td class="can-giua">' + (i + 1) + "</td>" +
         '<td class="can-giua">' + esc(c.size) + "</td>" +
         '<td class="can-giua">' + dinhDangSo(c.soLuong) + "</td>" +
-        '<td class="can-giua">' + hienTonKho(c.tonKho) + "</td>" +
+        (coTonKho ? '<td class="can-giua">' + hienTonKho(c.tonKho) + "</td>" : "") +
         "</tr>";
     }).join("");
     return '<p class="loai-ao">Loại áo: <strong>' + esc(loai) + "</strong></p>" +
       "<table><thead><tr>" +
       '<th class="can-giua">STT</th><th class="can-giua">Size</th>' +
-      '<th class="can-giua">Số lượng</th><th class="can-giua">Tồn kho tại HUB</th>' +
+      '<th class="can-giua">Số lượng</th>' +
+      (coTonKho ? '<th class="can-giua">Tồn kho tại HUB</th>' : "") +
       "</tr></thead><tbody>" + cacDong +
       '<tr class="tong"><td colspan="2" class="can-giua">Tổng số lượng</td>' +
-      '<td class="can-giua">' + dinhDangSo(tongLoai) + "</td>" +
-      '<td class="can-giua">—</td></tr>' +
+      '<td class="can-giua so-tong">' + dinhDangSo(tongLoai) + "</td>" +
+      (coTonKho ? '<td class="can-giua">—</td>' : "") + "</tr>" +
       "</tbody></table>";
   }).join("");
 
@@ -782,13 +845,13 @@ function dungToDon(don) {
     "</div>";
 }
 
-function inDon(maDon) {
+function inDon(maDon, coTonKho) {
   var don = null;
   for (var i = 0; i < tatCaDon.length; i++) {
     if (tatCaDon[i].maDon === maDon) { don = tatCaDon[i]; break; }
   }
   if (!don) return;
-  el("vungIn").innerHTML = dungToDon(don);
+  el("vungIn").innerHTML = dungToDon(don, coTonKho);
   window.print();
 }
 
@@ -894,8 +957,10 @@ el("bangDon").addEventListener("click", function (e) {
       nutDoi.getAttribute("data-trang-thai-moi"), nutDoi);
     return;
   }
+  var nutNCC = e.target.closest("[data-in-ncc]");
+  if (nutNCC) { inDon(nutNCC.getAttribute("data-in-ncc"), false); return; }
   var nut = e.target.closest("[data-in-don]");
-  if (nut) inDon(nut.getAttribute("data-in-don"));
+  if (nut) inDon(nut.getAttribute("data-in-don"), true);
 });
 el("timKiem").addEventListener("input", veBangDon);
 el("timTonKho").addEventListener("input", veBangTonKho);
