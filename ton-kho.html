@@ -62,7 +62,7 @@
       <div class="subtitle">Phòng Hành chính Miền Nam — cập nhật tồn kho theo HUB, loại áo và size. HUB kiểm tra tồn kho bằng cách nhắn bot Hành chính: <strong>tồn kho &lt;mã HUB&gt;</strong>.</div>
       <div class="subtitle"><a href="theo-doi.html">← Theo dõi công nợ</a> · <a href="index.html">Form đăng ký đồng phục</a> · <a href="cap-phat.html">Cấp phát cho cửa hàng →</a></div>
     </div>
-    <button type="button" id="btnTheme">Tối</button>
+    <div style="display:flex;gap:8px;align-items:center"><input id="pinHub" type="password" inputmode="numeric" placeholder="🔑 Mã PIN của HUB *" style="width:190px;border:2px solid #c8102e;background:#fff8e1;font-weight:700;color:#c8102e;box-shadow:0 0 0 3px rgba(200,16,46,.15)"><button type="button" id="btnTheme">Tối</button></div>
   </header>
 
   <section class="panel">
@@ -85,7 +85,7 @@
     </div>
     <div class="row" style="margin-top:12px">
       <div>
-        <label for="pinHub">Mã PIN của HUB *</label><input type="password" id="pinHub" inputmode="numeric" placeholder="Nhập mã PIN HUB được cấp" style="margin-bottom:10px"><label for="lyDo">Lý do cập nhật (ghi vào lịch sử)</label>
+        <label for="lyDo">Lý do cập nhật (ghi vào lịch sử)</label>
         <input type="text" id="lyDo" placeholder="Ví dụ: Kiểm kê tháng 12, nhập hàng từ NCC, cấp phát cửa hàng…">
       </div>
       <button type="button" class="btn-primary" id="btnLuu">Lưu tồn kho</button>
