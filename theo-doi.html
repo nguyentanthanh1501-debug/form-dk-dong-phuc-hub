@@ -160,6 +160,28 @@
   .btn-giao { background: #1c6dd9; border-color: #1c6dd9; color: #fff; }
   .btn-xac-nhan { background: #fff; border-color: #146c2e; color: #146c2e; }
   .btn-huy { background: #fff; border-color: #c9a0a8; color: #8a1224; }
+  .btn-sua { background: #fff; border-color: #d9a441; color: #8a5a00; }
+  .hop-sua-nen {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px;
+  }
+  .hop-sua {
+    background: #fff; color: #1f2430; border-radius: 12px; padding: 18px;
+    width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto;
+  }
+  .hop-sua h3 { margin: 0 0 12px; font-size: 16px; }
+  .dong-sua {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 6px 0; font-size: 14px;
+  }
+  .dong-sua input {
+    width: 90px; padding: 6px 8px; font-size: 14px;
+    border: 1px solid #c9ced6; border-radius: 6px; text-align: center;
+  }
+  .hop-sua-nut { display: flex; gap: 8px; margin-top: 14px; }
+  html[data-theme="dark"] .btn-sua { background: transparent; color: #f2c14e; border-color: #7a5c1e; }
+  html[data-theme="dark"] .hop-sua { background: #1c212b; color: #e8ebf1; }
+  html[data-theme="dark"] .dong-sua input { background: #12151c; color: #e8ebf1; border-color: #3a4152; }
 
   /* ===== Tờ đơn đặt hàng (chỉ hiện khi in) — thu gọn vừa đúng 1 trang A4,
          kể cả đơn 2 loại áo × 7 size + địa chỉ giao hàng + ghi chú ===== */
@@ -584,11 +606,14 @@ function nutHanhDong(don) {
     return '<button type="button" class="btn-hanh-dong ' + lop + '" data-ma-don="' + ma +
       '" data-trang-thai-moi="' + esc(trangThaiMoi) + '">' + nhan + "</button>";
   }
+  function nutSua() {
+    return '<button type="button" class="btn-hanh-dong btn-sua" data-sua-don="' + ma + '">Sửa số lượng</button>';
+  }
   if (tt === "Chờ duyệt") {
-    return nut("btn-duyet", "Đã gửi NCC", "Duyệt &amp; gửi NCC") + nut("btn-huy", "Hủy", "Hủy");
+    return nut("btn-duyet", "Đã gửi NCC", "Duyệt &amp; gửi NCC") + nutSua() + nut("btn-huy", "Hủy", "Hủy");
   }
   if (tt === "Đã gửi NCC") {
-    return nut("btn-giao", "Đã giao", "Đã giao") + nut("btn-huy", "Hủy", "Hủy");
+    return nut("btn-giao", "Đã giao", "Đã giao") + nutSua() + nut("btn-huy", "Hủy", "Hủy");
   }
   if (tt === "Đã giao") {
     return nut("btn-xac-nhan", "Đã xác nhận", "Đã xác nhận");
@@ -928,9 +953,12 @@ function inDon(maDon, coTonKho) {
 
 // Hành chính đổi trạng thái đơn: hỏi PIN lần đầu trong phiên, giữ trong bộ nhớ trang.
 function capNhatTrangThai(maDon, trangThaiMoi, nutBam) {
-  if (trangThaiMoi === "Hủy" &&
-      !window.confirm("Hủy đơn " + maDon + "? Đơn hủy sẽ không tính vào công nợ.")) {
-    return;
+  var lyDoHuy = "";
+  if (trangThaiMoi === "Hủy") {
+    var lyDo = window.prompt("Lý do hủy đơn " + maDon + " (lưu vào ghi chú đơn để HUB biết):");
+    if (lyDo === null) return; // bấm Hủy ở hộp nhập lý do
+    lyDoHuy = String(lyDo).trim();
+    if (!window.confirm("Hủy đơn " + maDon + "? Đơn hủy sẽ không tính vào công nợ.")) return;
   }
   if (pinHanhChinh === null) {
     var pin = window.prompt("Nhập mã PIN Hành chính để đổi trạng thái đơn:");
@@ -953,6 +981,7 @@ function capNhatTrangThai(maDon, trangThaiMoi, nutBam) {
       action: "capNhatTrangThai",
       maDon: maDon,
       trangThaiMoi: trangThaiMoi,
+      lyDo: lyDoHuy,
       pin: pinHanhChinh
     })
   })
@@ -975,6 +1004,71 @@ function capNhatTrangThai(maDon, trangThaiMoi, nutBam) {
       window.alert("Không đổi được trạng thái đơn " + maDon + " (" +
         (err && err.message ? err.message : "lỗi mạng") + "). Kiểm tra mạng rồi thử lại.");
     });
+}
+
+// Hành chính sửa số lượng từng size của đơn (đơn Chờ duyệt / Đã gửi NCC).
+function suaSoLuong(maDon) {
+  var don = null;
+  for (var i = 0; i < tatCaDon.length; i++) {
+    if (tatCaDon[i].maDon === maDon) { don = tatCaDon[i]; break; }
+  }
+  if (!don) return;
+  if (pinHanhChinh === null) {
+    var pin = window.prompt("Nhập mã PIN Hành chính để sửa số lượng đơn:");
+    if (pin === null) return;
+    pin = String(pin).trim();
+    if (!pin) { window.alert("Chưa nhập mã PIN."); return; }
+    pinHanhChinh = pin;
+  }
+  var cu = document.getElementById("hopSuaSoLuong");
+  if (cu) cu.remove();
+  var hop = document.createElement("div");
+  hop.id = "hopSuaSoLuong";
+  hop.className = "hop-sua-nen";
+  var cacDong = don.chiTiet.map(function (c, idx) {
+    return '<label class="dong-sua"><span>' + esc(c.loaiAo) + " — size " + esc(c.size) + "</span>" +
+      '<input type="number" min="0" step="1" data-sua-idx="' + idx + '" value="' + c.soLuong + '"></label>';
+  }).join("");
+  hop.innerHTML = '<div class="hop-sua"><h3>Sửa số lượng đơn ' + esc(maDon) + "</h3>" + cacDong +
+    '<div class="hop-sua-nut"><button type="button" class="btn-hanh-dong btn-duyet" id="btnLuuSua">Lưu số lượng</button>' +
+    '<button type="button" class="btn-hanh-dong btn-huy" id="btnDongSua">Đóng</button></div></div>';
+  document.body.appendChild(hop);
+  document.getElementById("btnDongSua").addEventListener("click", function () { hop.remove(); });
+  hop.addEventListener("click", function (e) { if (e.target === hop) hop.remove(); });
+  document.getElementById("btnLuuSua").addEventListener("click", function () {
+    var items = [];
+    var loiNhap = false;
+    hop.querySelectorAll("[data-sua-idx]").forEach(function (o) {
+      var c = don.chiTiet[Number(o.getAttribute("data-sua-idx"))];
+      var sl = Number(o.value);
+      if (o.value === "" || isNaN(sl) || sl < 0 || Math.floor(sl) !== sl) loiNhap = true;
+      items.push({ loaiAo: c.loaiAo, size: c.size, soLuong: sl });
+    });
+    if (loiNhap) { window.alert("Số lượng phải là số nguyên từ 0 trở lên."); return; }
+    var btn = document.getElementById("btnLuuSua");
+    btn.disabled = true;
+    fetch(API_BASE, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "suaSoLuong", maDon: maDon, items: items, pin: pinHanhChinh })
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (data && data.ok === true) { hop.remove(); taiDuLieu(); return; }
+        var loi = data && data.error ? String(data.error) : "Backend không xác nhận được thay đổi.";
+        if (/pin/i.test(loi)) pinHanhChinh = null;
+        btn.disabled = false;
+        window.alert("Không sửa được số lượng đơn " + maDon + ": " + loi);
+      })
+      .catch(function (err) {
+        btn.disabled = false;
+        window.alert("Không sửa được số lượng đơn " + maDon + " (" +
+          (err && err.message ? err.message : "lỗi mạng") + "). Kiểm tra mạng rồi thử lại.");
+      });
+  });
 }
 
 function taiDuLieu() {
@@ -1028,6 +1122,8 @@ el("bangDon").addEventListener("click", function (e) {
       nutDoi.getAttribute("data-trang-thai-moi"), nutDoi);
     return;
   }
+  var nutSuaDon = e.target.closest("[data-sua-don]");
+  if (nutSuaDon) { suaSoLuong(nutSuaDon.getAttribute("data-sua-don")); return; }
   var nutNCC = e.target.closest("[data-in-ncc]");
   if (nutNCC) { inDon(nutNCC.getAttribute("data-in-ncc"), false); return; }
   var nut = e.target.closest("[data-in-don]");
