@@ -29,6 +29,21 @@
     line-height: 1.45;
   }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 12px 32px; }
+  /* Ảnh nền nhân viên đồng phục hai bên trên màn hình rộng, phủ mờ để đọc rõ. */
+  @media screen and (min-width: 1024px) {
+    body {
+      background-image: linear-gradient(rgba(246,247,249,.64), rgba(246,247,249,.64)), url("bg-dong-phuc-v2.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    html[data-theme="dark"] body {
+      background-image: linear-gradient(rgba(18,21,28,.72), rgba(18,21,28,.72)), url("bg-dong-phuc-v2.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+  }
   header {
     background: #fff;
     border-top: 4px solid #c8102e;

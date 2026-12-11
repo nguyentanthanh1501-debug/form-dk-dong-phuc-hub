@@ -669,6 +669,15 @@
             </div>
             <div id="sizeGridNu"></div>
           </div>
+
+          <!-- Áo Win ON là unisex: không có nam/nữ, hiện thẳng 1 bảng size -->
+          <div class="size-section" id="sizeSectionWinOn" hidden>
+            <h3 class="size-title" id="sizeTitleWinOn">Áo Win ON</h3>
+            <div class="size-head" aria-hidden="true">
+              <span>Size</span><span>Tồn kho tại HUB</span><span>Số lượng đăng ký</span>
+            </div>
+            <div id="sizeGridWinOn"></div>
+          </div>
           <div class="rows-foot">
             <p class="total" style="margin-left:auto">Tổng số lượng đăng ký: <strong id="totalQty">0</strong></p>
           </div>
@@ -738,8 +747,12 @@
       // Để trống cho tới khi deploy Apps Script xong thì điền URL thật vào đây.
       const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
 
-      var LOAI_AO = ["Áo WinMart+ Thun Nam", "Áo WinMart+ Thun Nữ", "Áo Winlife Thun Nam", "Áo Winlife Thun Nữ", "Áo Win ON Thun Nam", "Áo Win ON Thun Nữ"];
+      var LOAI_AO = ["Áo WinMart+ Thun Nam", "Áo WinMart+ Thun Nữ", "Áo Winlife Thun Nam", "Áo Winlife Thun Nữ", "Áo Win ON"];
       var THUN_TYPES = ["Thun Nam", "Thun Nữ"];
+      // Áo Win ON là unisex (không có nam/nữ): khóa nhóm riêng, loaiAo gửi lên là "Áo Win ON".
+      var WIN_ON_DONG = "Áo Win ON";
+      var WIN_ON_KEY = "Win ON";
+      var GROUP_KEYS = ["Thun Nam", "Thun Nữ", WIN_ON_KEY];
       var SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
       var MAX_ROWS = 20;
 
@@ -763,6 +776,17 @@
         return THUN_TYPES.filter(function (t) { return selectedThun[t]; });
       }
 
+      function isWinOn() {
+        return selectedDong === WIN_ON_DONG;
+      }
+
+      // Các nhóm size đang đăng ký: Win ON chỉ có 1 nhóm unisex;
+      // WinMart+ / Winlife (hoặc chưa chọn dòng) theo lựa chọn Thun Nam / Thun Nữ.
+      function getActiveGroupKeys() {
+        if (isWinOn()) return [WIN_ON_KEY];
+        return getSelectedThunList();
+      }
+
       // Loại áo cuối cùng của 1 loại thun, vd "Áo WinMart+ Thun Nam".
       // Chưa chọn Dòng áo thì trả "" (chưa đủ để gửi / tra tồn kho).
       function getLoaiAoFor(thun) {
@@ -773,6 +797,17 @@
       // Tên hiện cho HUB thấy, kể cả khi chưa chọn Dòng áo (vd "Áo Thun Nam").
       function displayLoaiAoFor(thun) {
         return getLoaiAoFor(thun) || ("Áo " + thun);
+      }
+
+      // Loại áo cuối cùng của 1 nhóm size; nhóm Win ON gửi lên là "Áo Win ON".
+      function getLoaiAoForGroup(key) {
+        if (key === WIN_ON_KEY) return WIN_ON_DONG;
+        return getLoaiAoFor(key);
+      }
+
+      function displayLoaiAoForGroup(key) {
+        if (key === WIN_ON_KEY) return WIN_ON_DONG;
+        return displayLoaiAoFor(key);
       }
 
       var el = {
@@ -791,10 +826,13 @@
         hubMsg: document.getElementById("hubMsg"),
         sizeSectionNam: document.getElementById("sizeSectionNam"),
         sizeSectionNu: document.getElementById("sizeSectionNu"),
+        sizeSectionWinOn: document.getElementById("sizeSectionWinOn"),
         sizeTitleNam: document.getElementById("sizeTitleNam"),
         sizeTitleNu: document.getElementById("sizeTitleNu"),
+        sizeTitleWinOn: document.getElementById("sizeTitleWinOn"),
         sizeGridNam: document.getElementById("sizeGridNam"),
         sizeGridNu: document.getElementById("sizeGridNu"),
+        sizeGridWinOn: document.getElementById("sizeGridWinOn"),
         totalQty: document.getElementById("totalQty"),
         btnSubmit: document.getElementById("btnSubmit"),
         banner: document.getElementById("banner"),
@@ -821,14 +859,17 @@
         phieuGhiChu: document.getElementById("phieuGhiChu")
       };
 
-      function sizeGridFor(thun) {
-        return thun === "Thun Nữ" ? el.sizeGridNu : el.sizeGridNam;
+      function sizeGridFor(key) {
+        if (key === WIN_ON_KEY) return el.sizeGridWinOn;
+        return key === "Thun Nữ" ? el.sizeGridNu : el.sizeGridNam;
       }
-      function sizeSectionFor(thun) {
-        return thun === "Thun Nữ" ? el.sizeSectionNu : el.sizeSectionNam;
+      function sizeSectionFor(key) {
+        if (key === WIN_ON_KEY) return el.sizeSectionWinOn;
+        return key === "Thun Nữ" ? el.sizeSectionNu : el.sizeSectionNam;
       }
-      function sizeTitleFor(thun) {
-        return thun === "Thun Nữ" ? el.sizeTitleNu : el.sizeTitleNam;
+      function sizeTitleFor(key) {
+        if (key === WIN_ON_KEY) return el.sizeTitleWinOn;
+        return key === "Thun Nữ" ? el.sizeTitleNu : el.sizeTitleNam;
       }
       function allSizeRows() {
         return el.form.querySelectorAll(".size-row");
@@ -1054,7 +1095,7 @@
       }
 
       function rowTonkhoValue(row) {
-        var loai = getLoaiAoFor(row.getAttribute("data-thun"));
+        var loai = getLoaiAoForGroup(row.getAttribute("data-thun"));
         var size = row.getAttribute("data-size");
         if (!selectedHub || !tonkhoMap || !loai || !size) return null;
         var key = loai + "|" + size;
@@ -1132,13 +1173,15 @@
           var on = !!selectedThun[btns[i].getAttribute("data-thun")];
           btns[i].setAttribute("aria-pressed", on ? "true" : "false");
         }
-        THUN_TYPES.forEach(function (thun) {
-          sizeSectionFor(thun).hidden = !selectedThun[thun];
-          sizeTitleFor(thun).textContent = displayLoaiAoFor(thun);
+        // Win ON unisex: ẩn hẳn bước chọn Thun Nam/Nữ, hiện thẳng bảng size Win ON.
+        el.loaiWrap.hidden = isWinOn();
+        var active = getActiveGroupKeys();
+        GROUP_KEYS.forEach(function (key) {
+          sizeSectionFor(key).hidden = active.indexOf(key) === -1;
+          sizeTitleFor(key).textContent = displayLoaiAoForGroup(key);
         });
-        var chosen = getSelectedThunList();
-        if (chosen.length) {
-          el.loaiSummaryText.textContent = chosen.map(displayLoaiAoFor).join(" • ");
+        if (active.length) {
+          el.loaiSummaryText.textContent = active.map(displayLoaiAoForGroup).join(" • ");
           el.loaiSummary.hidden = false;
         } else {
           el.loaiSummary.hidden = true;
@@ -1151,13 +1194,22 @@
         refreshTonkhoForNewLoai();
       }
 
-      // Bước 1: Dòng áo — chọn 1 trong 3; đổi dòng thì cập nhật tồn kho cả hai bảng
+      // Bước 1: Dòng áo — chọn 1 trong 3; đổi dòng thì cập nhật tồn kho các bảng.
+      // Đổi sang hoặc rời Áo Win ON (unisex) thì xóa lựa chọn Thun Nam/Nữ và số
+      // đã nhập ở mọi bảng, tránh gửi nhầm dữ liệu của dòng cũ.
+      // Đổi qua lại WinMart+ <-> Winlife giữ nguyên lựa chọn + số lượng như trước.
       el.dongWrap.querySelectorAll(".dong-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var v = btn.getAttribute("data-dong");
           if (selectedDong === v) return;
+          var wasWinOn = isWinOn();
           selectedDong = v;
           el.dongWrap.classList.remove("invalid");
+          el.loaiWrap.classList.remove("invalid");
+          if (isWinOn() || wasWinOn) {
+            selectedThun = { "Thun Nam": false, "Thun Nữ": false };
+            clearSizeInputs();
+          }
           onLoaiChanged();
         });
       });
@@ -1173,11 +1225,11 @@
 
       /* ---------- Bảng size cố định M–5XL, riêng cho từng loại đã chọn ---------- */
 
-      // Tổng cộng cả hai bảng, chỉ tính loại đang được chọn.
+      // Tổng cộng các bảng đang hiện, chỉ tính nhóm đang đăng ký.
       function updateTotal() {
         var total = 0;
-        getSelectedThunList().forEach(function (thun) {
-          var inputs = sizeGridFor(thun).querySelectorAll(".f-qty");
+        getActiveGroupKeys().forEach(function (key) {
+          var inputs = sizeGridFor(key).querySelectorAll(".f-qty");
           for (var i = 0; i < inputs.length; i++) {
             var n = parseInt(inputs[i].value, 10);
             if (!isNaN(n) && n > 0) total += n;
@@ -1187,7 +1239,7 @@
       }
 
       function buildSizeGrid() {
-        THUN_TYPES.forEach(function (thun) {
+        GROUP_KEYS.forEach(function (thun) {
         var grid = sizeGridFor(thun);
         grid.innerHTML = "";
         SIZES.forEach(function (size) {
@@ -1291,21 +1343,22 @@
           setInvalid(el.diaChiGiaoHang, true);
         } else setInvalid(el.diaChiGiaoHang, false);
 
-        // Bước 1: Dòng áo; Bước 2: Loại áo (chọn ít nhất 1, chọn cả hai được)
+        // Bước 1: Dòng áo; Bước 2: Loại áo (chọn ít nhất 1, chọn cả hai được).
+        // Riêng Áo Win ON unisex không có bước 2.
         if (!selectedDong) {
           errors.push("Dòng áo (Áo WinMart+ / Áo Winlife / Áo Win ON)");
           el.dongWrap.classList.add("invalid");
         } else el.dongWrap.classList.remove("invalid");
-        var chosenThun = getSelectedThunList();
-        if (!chosenThun.length) {
+        var chosenGroups = getActiveGroupKeys();
+        if (!isWinOn() && !chosenGroups.length) {
           errors.push("Loại áo (Áo Thun Nam / Áo Thun Nữ — chọn ít nhất 1)");
           el.loaiWrap.classList.add("invalid");
         } else el.loaiWrap.classList.remove("invalid");
 
-        // Mỗi loại đã chọn: ít nhất 1 size số lượng > 0; size đó phải nhập tồn kho
-        chosenThun.forEach(function (thun) {
-          var loaiName = displayLoaiAoFor(thun);
-          var srows = sizeGridFor(thun).querySelectorAll(".size-row");
+        // Mỗi nhóm đang đăng ký: ít nhất 1 size số lượng > 0; size đó phải nhập tồn kho
+        chosenGroups.forEach(function (key) {
+          var loaiName = displayLoaiAoForGroup(key);
+          var srows = sizeGridFor(key).querySelectorAll(".size-row");
           var anyQty = false;
           for (var i = 0; i < srows.length; i++) {
             var r = srows[i];
@@ -1514,10 +1567,11 @@
       function buildPayload() {
         var hub = findHubByMa(el.maHub.value);
         var items = [];
-        // Cả hai loại nếu chọn cả hai, loaiAo tương ứng từng loại, một lần gửi một mã đơn
-        getSelectedThunList().forEach(function (thun) {
-          var finLoai = getLoaiAoFor(thun);
-          var rows = sizeGridFor(thun).querySelectorAll(".size-row");
+        // Cả hai loại nếu chọn cả hai (Win ON chỉ 1 nhóm "Áo Win ON"),
+        // loaiAo tương ứng từng nhóm, một lần gửi một mã đơn
+        getActiveGroupKeys().forEach(function (key) {
+          var finLoai = getLoaiAoForGroup(key);
+          var rows = sizeGridFor(key).querySelectorAll(".size-row");
           for (var i = 0; i < rows.length; i++) {
             var r = rows[i];
             var q = parseInt(r.querySelector(".f-qty").value, 10);
