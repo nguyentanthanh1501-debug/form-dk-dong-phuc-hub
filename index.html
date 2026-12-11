@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Đăng ký đồng phục cho HUB</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef1f4;
+        --card: #ffffff;
+        --ink: #1c2733;
+        --ink-soft: #5a6a78;
+        --line: #d3dbe2;
+        --field-bg: #ffffff;
+        --accent: #b91c28;
+        --accent-ink: #ffffff;
+        --accent-soft: #fdecec;
+        --danger: #d92d20;
+        --danger-bg: #fef3f2;
+        --ok: #067647;
+        --ok-bg: #ecfdf3;
+        --ok-line: #6ce9a6;
+        --warn-bg: #fffaeb;
+        --warn-line: #fdb022;
+        --warn-ink: #7a4a00;
+        --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #101418;
+          --card: #1a2027;
+          --ink: #e8edf1;
+          --ink-soft: #9fb0bf;
+          --line: #333e49;
+          --field-bg: #141a20;
+          --accent: #e0443a;
+          --accent-ink: #ffffff;
+          --accent-soft: #3a1d1c;
+          --danger: #f97066;
+          --danger-bg: #3a1d1c;
+          --ok: #32d583;
+          --ok-bg: #0d2b1f;
+          --ok-line: #067647;
+          --warn-bg: #2e2410;
+          --warn-line: #b54708;
+          --warn-ink: #fec84b;
+          --shadow: none;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 16px 14px 28px; }
+      header { margin: 4px 0 14px; }
+      h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+      .sub { margin: 0; color: var(--ink-soft); font-size: 13px; }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .card h2 {
+        font-size: 15px; font-weight: 600; margin: 0 0 10px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .step {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--accent); color: var(--accent-ink);
+        font-size: 12px; font-weight: 700; flex: none;
+      }
+
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+      @media (max-width: 620px) { .grid2 { grid-template-columns: 1fr; } }
+      .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+      label { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+      label .req { color: var(--danger); }
+      input[type="text"], input[type="tel"], select, textarea {
+        font: inherit; font-size: 14px; color: var(--ink);
+        background: var(--field-bg);
+        border: 1px solid var(--line); border-radius: 7px;
+        padding: 7px 9px; min-height: 36px; width: 100%;
+      }
+      textarea { min-height: 64px; resize: vertical; }
+      input:focus, select:focus, textarea:focus {
+        outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
+      }
+      input.invalid, select.invalid, textarea.invalid {
+        border-color: var(--danger); outline-color: var(--danger);
+        background: var(--danger-bg);
+      }
+      .field-msg { margin: 0; font-size: 12.5px; color: var(--danger); font-weight: 500; }
+
+      /* Gợi ý HUB */
+      .hub-search { position: relative; }
+      .suggest {
+        position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
+        margin: 4px 0 0; padding: 4px; list-style: none;
+        background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.16);
+        max-height: 252px; overflow-y: auto;
+      }
+      .suggest li {
+        padding: 8px 9px; border-radius: 6px; cursor: pointer;
+        min-height: 36px; display: flex; align-items: baseline; gap: 8px;
+      }
+      .suggest li:hover, .suggest li.active { background: var(--accent-soft); }
+      .suggest .s-ma { font-weight: 700; font-variant-numeric: tabular-nums; flex: none; }
+      .suggest .s-ten { color: var(--ink-soft); font-size: 13px; }
+
+      /* Dòng đăng ký */
+      .row-head {
+        display: grid; gap: 8px; padding: 0 44px 4px 0;
+        grid-template-columns: 1fr 104px 104px;
+        font-size: 12px; font-weight: 600; color: var(--ink-soft);
+      }
+      .item-row {
+        display: grid; gap: 8px; align-items: start;
+        grid-template-columns: 1fr 104px 104px 36px;
+        padding: 8px 0; border-top: 1px dashed var(--line);
+      }
+      .item-row:first-child { border-top: none; padding-top: 0; }
+      .item-row .cell label { display: none; }
+      .tonkho {
+        grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--ink-soft);
+      }
+      .tonkho b { color: var(--ink); font-variant-numeric: tabular-nums; }
+      .btn-del {
+        width: 36px; height: 36px; flex: none;
+        border: 1px solid var(--line); border-radius: 7px;
+        background: var(--field-bg); color: var(--danger);
+        font-size: 18px; line-height: 1; cursor: pointer;
+      }
+      .btn-del:disabled { opacity: 0.35; cursor: default; }
+      @media (max-width: 620px) {
+        .row-head { display: none; }
+        .item-row { grid-template-columns: 1fr 1fr 36px; }
+        .item-row .cell.loai { grid-column: 1 / 3; }
+        .item-row .cell label { display: block; margin-bottom: 3px; }
+        .item-row .btn-del { grid-row: 1; grid-column: 3; align-self: end; }
+        .item-row .cell { display: flex; flex-direction: column; }
+      }
+      .rows-foot {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      }
+      .btn-add {
+        min-height: 36px; padding: 7px 14px;
+        border: 1px solid var(--accent); border-radius: 7px;
+        background: var(--accent-soft); color: var(--accent);
+        font: inherit; font-weight: 600; cursor: pointer;
+      }
+      .btn-add:disabled { opacity: 0.45; cursor: default; }
+      .total { margin: 0; font-size: 14px; }
+      .total strong { font-size: 16px; font-variant-numeric: tabular-nums; }
+      .max-note { margin: 6px 0 0; font-size: 12.5px; color: var(--ink-soft); }
+
+      /* Banner + xác nhận */
+      .banner {
+        border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; font-size: 13.5px;
+      }
+      .banner.error { background: var(--danger-bg); border: 1px solid var(--danger); }
+      .banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-ink); }
+      .banner p { margin: 0 0 6px; font-weight: 600; }
+      .banner ul { margin: 0; padding-left: 18px; }
+      .banner li { margin: 2px 0; }
+      .success {
+        background: var(--ok-bg); border: 1px solid var(--ok-line);
+        border-radius: 10px; padding: 16px; margin-bottom: 12px; text-align: center;
+      }
+      .success .s-title { font-size: 16px; font-weight: 700; color: var(--ok); margin: 0 0 6px; }
+      .success .s-code { margin: 0 0 12px; font-size: 14px; }
+      .success .s-code strong { font-size: 17px; letter-spacing: 0.02em; }
+      .btn-again {
+        min-height: 40px; padding: 9px 18px;
+        border: none; border-radius: 8px; cursor: pointer;
+        background: var(--ok); color: #fff; font: inherit; font-weight: 600;
+      }
+
+      .submit {
+        width: 100%; min-height: 46px; padding: 11px 16px;
+        border: none; border-radius: 9px; cursor: pointer;
+        background: var(--accent); color: var(--accent-ink);
+        font: inherit; font-size: 15px; font-weight: 700;
+      }
+      .submit:disabled { opacity: 0.6; cursor: default; }
+      button { min-height: 36px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1>Đăng ký đồng phục cho HUB</h1>
+        <p class="sub">HUB đăng ký số lượng đồng phục với Phòng Hành chính Miền Nam — chỉ HUB đăng ký, nhân viên không tự đăng ký</p>
+      </header>
+
+      <div id="banner" class="banner error" hidden></div>
+
+      <div id="successBox" class="success" hidden>
+        <p class="s-title">Đã gửi đăng ký thành công</p>
+        <p class="s-code">Mã đơn: <strong id="successMaDon"></strong></p>
+        <button id="btnAgain" class="btn-again" type="button">Đăng ký thêm</button>
+      </div>
+
+      <form id="regForm" novalidate>
+        <section class="card">
+          <h2><span class="step">1</span> Thông tin HUB</h2>
+          <div class="grid2">
+            <div class="field hub-search">
+              <label for="maHub">Mã HUB <span class="req">*</span></label>
+              <input id="maHub" type="text" autocomplete="off" placeholder="Gõ mã hoặc tên HUB để tìm" />
+              <ul id="hubSuggest" class="suggest" hidden></ul>
+              <p id="hubMsg" class="field-msg" hidden>Không thấy HUB khớp</p>
+            </div>
+            <div class="field">
+              <label for="tenHub">Tên HUB</label>
+              <input id="tenHub" type="text" placeholder="Tự điền khi chọn HUB, sửa tay được" />
+            </div>
+            <div class="field">
+              <label for="nguoiLienHe">Người liên hệ <span class="req">*</span></label>
+              <input id="nguoiLienHe" type="text" autocomplete="name" placeholder="Họ tên người liên hệ tại HUB" />
+            </div>
+            <div class="field">
+              <label for="sdt">SĐT liên hệ <span class="req">*</span></label>
+              <input id="sdt" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 chữ số, bắt đầu bằng 0" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="step">2</span> Danh sách đăng ký</h2>
+          <div class="row-head" aria-hidden="true">
+            <span>Loại áo</span><span>Size</span><span>Số lượng</span>
+          </div>
+          <div id="rows"></div>
+          <div class="rows-foot">
+            <button id="btnAddRow" class="btn-add" type="button">+ Thêm dòng</button>
+            <p class="total">Tổng số lượng đăng ký: <strong id="totalQty">0</strong></p>
+          </div>
+          <p id="maxNote" class="max-note" hidden>Đã đủ tối đa 20 dòng.</p>
+        </section>
+
+        <section class="card">
+          <h2><span class="step">3</span> Ghi chú</h2>
+          <div class="field">
+            <label for="ghiChu">Ghi chú (không bắt buộc)</label>
+            <textarea id="ghiChu" rows="3" placeholder="Ví dụ: nhân viên mới / áo hỏng / đổi size..."></textarea>
+          </div>
+        </section>
+
+        <button id="btnSubmit" class="submit" type="submit">Gửi đăng ký</button>
+      </form>
+    </main>
+
+    <script>
+      "use strict";
+
+      // URL Web App của Apps Script xử lý form này.
+      // Để trống cho tới khi deploy Apps Script xong thì điền URL thật vào đây.
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
+
+      var LOAI_AO = ["Áo Urban Nam", "Áo Urban Nữ", "Áo Rural Nam", "Áo Rural Nữ", "Áo CVS"];
+      var SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+      var MAX_ROWS = 20;
+
+      // Danh sách 112 HUB dự phòng, dùng khi chưa tải được danh sách mới từ máy chủ.
+      var FALLBACK_HUBS = [{"ma": "2036", "ten": "HUB WIN HCM Thuận Việt"}, {"ma": "2052", "ten": "HUB WIN HCM 300B Ng Trọng Tuyển"}, {"ma": "2089", "ten": "HUB WIN DNG 114 Quang Trung"}, {"ma": "2107", "ten": "HUB WIN HCM 476 Phan Xích Long"}, {"ma": "2638", "ten": "HUB WM+ HCM 162 Linh Đông"}, {"ma": "2A03", "ten": "HUB WM+ QNM 486 Hùng Vương, Duy Xuyên"}, {"ma": "2A35", "ten": "HUB WM+ KHA 15 Hà Huy Tập"}, {"ma": "2A77", "ten": "HUB WM+ HCM 122 - 124 Ni Sư Huỳnh Liên"}, {"ma": "2A96", "ten": "HUB WM+ GLI 435 Nguyễn Huệ"}, {"ma": "2AB3", "ten": "HUB WM+ QNI 482 Nguyễn Nghiêm"}, {"ma": "2AB8", "ten": "HUB WM+ BDH 512 Quang Trung"}, {"ma": "2ABS", "ten": "HUB WM+ BDH 206 Trần Phú"}, {"ma": "2AC1", "ten": "HUB WM+ QTI 352 Trần Hưng Đạo"}, {"ma": "2AD2", "ten": "HUB WM+ BDH 238 -240 Nguyễn Chí Thanh"}, {"ma": "2AG2", "ten": "HUB WM+ KGG Lô A7.08-A7.09 Đường số 27"}, {"ma": "2AH6", "ten": "HUB WM+ BTN 88 Thống Nhất"}, {"ma": "2AN5", "ten": "HUB WM+ PYN 389 Nguyễn Văn Linh"}, {"ma": "2AR9", "ten": "HUB WM+ HCM A1-0.06 Golden River"}, {"ma": "2AX4", "ten": "HUB WM+ TTH 983 Nguyễn Tất Thành"}, {"ma": "3006", "ten": "HUB WM+ DNG 488 Tôn Đức Thắng"}, {"ma": "3173", "ten": "HUB WIN HCM 192/72/74/76 Nguyễn Oanh"}, {"ma": "3223", "ten": "HUB WM+ HCM 596/2 Tô Ký"}, {"ma": "3234", "ten": "HUB WM+ KHA 124B Chung cư CT1"}, {"ma": "3294", "ten": "HUB WM+ HCM C3/5 Ấp 3"}, {"ma": "3339", "ten": "HUB WM+ HCM 6 Trần Thị Nghỉ"}, {"ma": "3445", "ten": "HUB WIN HCM 41 Đường 59"}, {"ma": "3469", "ten": "HUB WM+ HCM 109 Đường 39"}, {"ma": "3481", "ten": "HUB WM+ DNG 121 Cù Chính Lan"}, {"ma": "3514", "ten": "HUB WIN DNG 131-133 Lý Thái Tông"}, {"ma": "3592", "ten": "HUB WIN DNI 2/11 Khu Phố 4"}, {"ma": "3695", "ten": "HUB WIN VTU 11-11A Lê Văn Lộc"}, {"ma": "3726", "ten": "HUB WM+ HCM 8/2B Trần Văn Mười"}, {"ma": "3733", "ten": "HUB WIN DNG 148 Dương Vân Nga"}, {"ma": "3773", "ten": "HUB WIN DNG Số 88 - 90 Huyền Trân Công Chúa"}, {"ma": "3810", "ten": "HUB WM+ DNI 36-38 A13 Nguyễn Văn Tiên"}, {"ma": "3847", "ten": "HUB WM+ BDG Thửa 448- 449 Thuận Giao"}, {"ma": "3902", "ten": "HUB WM+ CTO Thửa 12 Yên Hoà"}, {"ma": "3947", "ten": "HUB WIN VTU 09 Nguyễn Hữu Cảnh"}, {"ma": "3977", "ten": "HUB WM+ HCM 413/39 Lê Văn Quới"}, {"ma": "3983", "ten": "HUB WIN HCM 2672A Đường Phạm Thế Hiển"}, {"ma": "4181", "ten": "HUB WM+ BDG CC Hiệp Thành 3"}, {"ma": "4182", "ten": "HUB WIN BDG 06 Đoàn Thị Kìa"}, {"ma": "4202", "ten": "HUB WM+ HCM 28 Trần Tử Bình"}, {"ma": "4293", "ten": "HUB WM+ HCM 270 Man Thiện"}, {"ma": "4313", "ten": "HUB WM+ HCM A01-05, T1, CC Golden Star"}, {"ma": "4316", "ten": "HUB WM+ DNG 9 Lý Nhật Quang"}, {"ma": "4372", "ten": "HUB WM+ HCM CC 4S Riverside"}, {"ma": "4390", "ten": "HUB WIN HCM CC Happy City"}, {"ma": "4435", "ten": "HUB WM+ HCM 219 Tây Thạnh"}, {"ma": "4549", "ten": "HUB WM+ AGG 268/4 và 268/5 Hùng Vương"}, {"ma": "4578", "ten": "HUB WM+ HCM 145A Lê Đình Cẩn"}, {"ma": "4593", "ten": "HUB WM+ TGG 915B Trần Hưng Đạo"}, {"ma": "4733", "ten": "HUB WM+ DTP 106-108 Tôn Đức Thắng"}, {"ma": "4784", "ten": "HUB WM+ VLG 68 đường 2 tháng 9"}, {"ma": "4788", "ten": "HUB WM+ STG 80 Tôn Đức Thắng"}, {"ma": "4837", "ten": "HUB WM+ DNG 19 - 21 Nguyễn Phước Lan"}, {"ma": "4860", "ten": "HUB WM+ LAN 10-11-12 Trương Định"}, {"ma": "4879", "ten": "HUB WM+ TTH 97 Trần Phú"}, {"ma": "4915", "ten": "HUB WIN HCM 001 SAV4, CC Avenue"}, {"ma": "4937", "ten": "HUB WIN HCM Jamila Khang Điền"}, {"ma": "4938", "ten": "HUB WM+ BTN 213 Nguyễn Hội"}, {"ma": "4947", "ten": "HUB WM+ GLI 27-29 Nguyễn Văn Trỗi"}, {"ma": "5005", "ten": "HUB WIN HCM 09 Phạm Vấn"}, {"ma": "5035", "ten": "HUB WM+ QTI 150 Nguyễn Du"}, {"ma": "5043", "ten": "HUB WIN HCM 81 đường số 2"}, {"ma": "5046", "ten": "HUB WM+ CMU 418 Trần Văn Thời"}, {"ma": "5087", "ten": "HUB WM+ QNI 776 Quang Trung"}, {"ma": "5103", "ten": "HUB WM+ LAN 218/2 Ấp Xóm Cống"}, {"ma": "5105", "ten": "HUB WM+ LDG 105 Ngô Quyền"}, {"ma": "5106", "ten": "HUB WM+ BTE 298F Khu phố 2"}, {"ma": "5140", "ten": "HUB WIN DNI 175-177 đường N16"}, {"ma": "5194", "ten": "HUB WM+ BDG 10/9 Võ Thị Sáu, KP Tây A"}, {"ma": "5232", "ten": "HUB WM+ CTO 303 Nguyễn Văn Linh"}, {"ma": "5243", "ten": "HUB WM+ TVH 214 Lê Lợi"}, {"ma": "5358", "ten": "HUB WM+ NTN 9B Nguyễn Văn Cừ"}, {"ma": "5424", "ten": "HUB WM+ DLK 168-170 Hà Huy Tập"}, {"ma": "5499", "ten": "HUB WIN HCM 31A-33A Gò Dầu"}, {"ma": "5532", "ten": "HUB WIN HCM 50-52 đường 50A"}, {"ma": "5624", "ten": "HUB WM+ QNM 99 Điện Biên Phủ, Hội An"}, {"ma": "5769", "ten": "HUB WM+ DNG Lô 160A ĐT 605, Xã Hòa Châu"}, {"ma": "5860", "ten": "HUB WM+ QNM 274 Trần Nhân Tông, Điện Bàn"}, {"ma": "5971", "ten": "HUB WM+ BDG 52/13, đường Vĩnh Phú 41"}, {"ma": "6008", "ten": "HUB WM+ HCM 125A Dương Thị Mười"}, {"ma": "6065", "ten": "HUB WIN HCM 06 tháp A, trệt, 132 Bến Vân Đồn"}, {"ma": "6107", "ten": "HUB WM+ QNM 97 Phan Châu Trinh, TP Tam Kỳ"}, {"ma": "6190", "ten": "HUB WM+ HCM 108 Tùng Thiện Vương"}, {"ma": "6192", "ten": "HUB WM+ TGG 6A Nguyễn Huệ"}, {"ma": "6211", "ten": "HUB WM+DNI 258 Hoàng Diệu"}, {"ma": "6254", "ten": "HUB WIN HCM 0.01-0.02, CC Imperial Place"}, {"ma": "6256", "ten": "HUB WIN HCM 24-26 Tân Cảng"}, {"ma": "6268", "ten": "HUB WIN DNG Lô B2 -11 Khu Số 4 Mở Rộng"}, {"ma": "6317", "ten": "HUB WM+ VTU 639 Võ Thị Sáu"}, {"ma": "6319", "ten": "HUB WM+ HCM 60/14 Lâm Văn Bền"}, {"ma": "6474", "ten": "HUB WM+ DNI 291 Lý Thái Tổ"}, {"ma": "6518", "ten": "HUB WIN HCM HR2SH21 -HR2SH22, CC Eco Gr"}, {"ma": "6545", "ten": "HUB WM+ HCM 70 Tây Hòa"}, {"ma": "6553", "ten": "HUB WM+ QMN 233 Tiểu La, Thăng Bình"}, {"ma": "6555", "ten": "HUB WM+ QNM 65 Đỗ Đăng Tuyển, Đại Lộc"}, {"ma": "6598", "ten": "HUB WM+ BDH 80 Vũ Bảo, Quy Nhơn"}, {"ma": "6617", "ten": "HUB WM+ BPC 02 Trần Phú"}, {"ma": "6655", "ten": "HUB WM+ AGG 108 Trưng Nữ Vương"}, {"ma": "6656", "ten": "HUB WM+ LDG 06/27 Thôn Phi Nôm"}, {"ma": "6720", "ten": "HUB WM+ KTM 258 Trần Khánh Dư"}, {"ma": "6730", "ten": "HUB WM+ DNI 408 Đường số 4"}, {"ma": "6733", "ten": "HUB WM+ BDH 48 Chương Dương, Quy Nhơn"}, {"ma": "6735", "ten": "HUB WM+ HCM 9A Thoại Ngọc Hầu"}, {"ma": "6796", "ten": "HUB WM+ TNH 06 Hoàng Lê Kha"}, {"ma": "6798", "ten": "HUB WM+ CTO 118 Đường Nguyễn Văn Cừ Nối Dài"}, {"ma": "6832", "ten": "HUB WM+ BLU 361 Võ Thị Sáu"}, {"ma": "6875", "ten": "HUB WIN HCM S7.02-01.04 Vinhomes Grand"}, {"ma": "6944", "ten": "HUB WM+ DLK 45 - 47 Hùng Vương"}, {"ma": "6972", "ten": "HUB WM+ GLI 435 Hùng Vương, Phú Thiện"}];
+
+      var hubs = FALLBACK_HUBS.slice();
+      var selectedHub = null;      // {ma, ten} của HUB đang chọn, null nếu chưa khớp
+      var tonkhoMap = null;        // {"Loại áo|SIZE": số} của HUB đang chọn, null = chưa có dữ liệu
+      var tonkhoLoading = false;
+      var warned = false;          // đã bấm gửi lần 1 và thấy cảnh báo hay chưa
+      var sending = false;
+
+      var el = {
+        form: document.getElementById("regForm"),
+        maHub: document.getElementById("maHub"),
+        tenHub: document.getElementById("tenHub"),
+        nguoiLienHe: document.getElementById("nguoiLienHe"),
+        sdt: document.getElementById("sdt"),
+        ghiChu: document.getElementById("ghiChu"),
+        suggest: document.getElementById("hubSuggest"),
+        hubMsg: document.getElementById("hubMsg"),
+        rows: document.getElementById("rows"),
+        totalQty: document.getElementById("totalQty"),
+        btnAddRow: document.getElementById("btnAddRow"),
+        maxNote: document.getElementById("maxNote"),
+        btnSubmit: document.getElementById("btnSubmit"),
+        banner: document.getElementById("banner"),
+        successBox: document.getElementById("successBox"),
+        successMaDon: document.getElementById("successMaDon"),
+        btnAgain: document.getElementById("btnAgain")
+      };
+
+      // Bỏ dấu tiếng Việt + thường hoá để tìm kiếm không phân biệt hoa thường / dấu.
+      function norm(s) {
+        return String(s == null ? "" : s)
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/đ/g, "d")
+          .replace(/Đ/g, "d");
+      }
+
+      function findHubByMa(ma) {
+        var key = String(ma || "").trim().toUpperCase();
+        if (!key) return null;
+        for (var i = 0; i < hubs.length; i++) {
+          if (String(hubs[i].ma).toUpperCase() === key) return hubs[i];
+        }
+        return null;
+      }
+
+      function searchHubs(q) {
+        var nq = norm(q).trim();
+        if (!nq) return [];
+        var out = [];
+        for (var i = 0; i < hubs.length && out.length < 12; i++) {
+          if (norm(hubs[i].ma).indexOf(nq) !== -1 || norm(hubs[i].ten).indexOf(nq) !== -1) {
+            out.push(hubs[i]);
+          }
+        }
+        return out;
+      }
+
+      /* ---------- Gợi ý HUB ---------- */
+
+      function hideSuggest() {
+        el.suggest.hidden = true;
+        el.suggest.innerHTML = "";
+      }
+
+      function showSuggest(list) {
+        el.suggest.innerHTML = "";
+        if (!list.length) { hideSuggest(); return; }
+        list.forEach(function (hub) {
+          var li = document.createElement("li");
+          var ma = document.createElement("span");
+          ma.className = "s-ma";
+          ma.textContent = hub.ma;
+          var ten = document.createElement("span");
+          ten.className = "s-ten";
+          ten.textContent = hub.ten;
+          li.appendChild(ma);
+          li.appendChild(ten);
+          li.addEventListener("mousedown", function (ev) {
+            ev.preventDefault();
+            selectHub(hub);
+            hideSuggest();
+          });
+          el.suggest.appendChild(li);
+        });
+        el.suggest.hidden = false;
+      }
+
+      function selectHub(hub) {
+        selectedHub = hub;
+        el.maHub.value = hub.ma;
+        el.tenHub.value = hub.ten;
+        el.hubMsg.hidden = true;
+        el.maHub.classList.remove("invalid");
+        fetchTonkho(hub.ma);
+      }
+
+      function clearHubSelection() {
+        if (selectedHub !== null) {
+          selectedHub = null;
+          tonkhoMap = null;
+          tonkhoLoading = false;
+          updateAllTonkho();
+        }
+      }
+
+      el.maHub.addEventListener("input", function () {
+        var v = el.maHub.value;
+        var exact = findHubByMa(v);
+        if (exact) {
+          if (!selectedHub || selectedHub.ma !== exact.ma) selectHub(exact);
+          el.hubMsg.hidden = true;
+          el.maHub.classList.remove("invalid");
+        } else {
+          clearHubSelection();
+          if (v.trim() !== "") {
+            var list = searchHubs(v);
+            el.hubMsg.hidden = list.length > 0;
+            showSuggest(list);
+          } else {
+            el.hubMsg.hidden = true;
+            hideSuggest();
+          }
+        }
+      });
+
+      el.maHub.addEventListener("focus", function () {
+        var v = el.maHub.value;
+        if (v.trim() !== "" && !findHubByMa(v)) showSuggest(searchHubs(v));
+      });
+
+      el.maHub.addEventListener("blur", function () {
+        window.setTimeout(hideSuggest, 120);
+        var v = el.maHub.value.trim();
+        if (v !== "" && !findHubByMa(v)) {
+          el.hubMsg.hidden = false;
+        }
+      });
+
+      document.addEventListener("click", function (ev) {
+        if (!el.suggest.hidden && !el.maHub.contains(ev.target) && !el.suggest.contains(ev.target)) {
+          hideSuggest();
+        }
+      });
+
+      /* ---------- Tải danh sách HUB mới nhất (nếu đã có máy chủ) ---------- */
+
+      function normalizeHubList(data) {
+        var arr = null;
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.hubs)) arr = data.hubs;
+        else if (data && Array.isArray(data.data)) arr = data.data;
+        if (!arr) return null;
+        var out = [];
+        arr.forEach(function (it) {
+          if (!it) return;
+          var ma = it.ma != null ? it.ma : (it.maHUB != null ? it.maHUB : it.code);
+          var ten = it.ten != null ? it.ten : (it.tenHUB != null ? it.tenHUB : it.name);
+          if (ma != null && ten != null && String(ma).trim() !== "") {
+            out.push({ ma: String(ma).trim(), ten: String(ten) });
+          }
+        });
+        return out.length ? out : null;
+      }
+
+      function loadHubsFromServer() {
+        if (!APPS_SCRIPT_URL) return;
+        fetch(APPS_SCRIPT_URL + "?action=hubs", { method: "GET" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            var list = normalizeHubList(data);
+            if (list) hubs = list;
+          })
+          .catch(function () { /* giữ danh sách dự phòng */ });
+      }
+
+      /* ---------- Tồn kho tại HUB ---------- */
+
+      function parseTonkho(data) {
+        var arr = null;
+        if (Array.isArray(data)) arr = data;
+        else if (data && Array.isArray(data.items)) arr = data.items;
+        else if (data && Array.isArray(data.tonkho)) arr = data.tonkho;
+        else if (data && Array.isArray(data.data)) arr = data.data;
+        var map = {};
+        if (arr) {
+          arr.forEach(function (it) {
+            if (it && it.loaiAo != null && it.size != null) {
+              var n = Number(it.tonKho);
+              map[String(it.loaiAo) + "|" + String(it.size)] = isNaN(n) ? 0 : n;
+            }
+          });
+          return map;
+        }
+        if (data && typeof data === "object") {
+          Object.keys(data).forEach(function (k) {
+            if (k.indexOf("|") !== -1) {
+              var n = Number(data[k]);
+              if (!isNaN(n)) map[k] = n;
+            }
+          });
+        }
+        return map;
+      }
+
+      function fetchTonkho(ma) {
+        tonkhoMap = null;
+        if (!APPS_SCRIPT_URL) { updateAllTonkho(); return; }
+        tonkhoLoading = true;
+        updateAllTonkho();
+        fetch(APPS_SCRIPT_URL + "?action=tonkho&hub=" + encodeURIComponent(ma), { method: "GET" })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (!selectedHub || selectedHub.ma !== ma) return; // HUB đã đổi trong lúc tải
+            tonkhoMap = parseTonkho(data);
+            tonkhoLoading = false;
+            updateAllTonkho();
+          })
+          .catch(function () {
+            if (!selectedHub || selectedHub.ma !== ma) return;
+            tonkhoMap = null;
+            tonkhoLoading = false;
+            updateAllTonkho();
+          });
+      }
+
+      function rowTonkhoValue(row) {
+        var loai = row.querySelector(".f-loai").value;
+        var size = row.querySelector(".f-size").value;
+        if (!selectedHub || !tonkhoMap || !loai || !size) return null;
+        var key = loai + "|" + size;
+        return Object.prototype.hasOwnProperty.call(tonkhoMap, key) ? tonkhoMap[key] : null;
+      }
+
+      function updateRowTonkho(row) {
+        var line = row.querySelector(".tonkho");
+        var v = rowTonkhoValue(row);
+        row._tonkho = v;
+        if (v !== null) {
+          line.innerHTML = "Tồn kho tại HUB: <b>" + v + "</b>";
+        } else if (selectedHub && tonkhoLoading) {
+          line.textContent = "Đang tải tồn kho…";
+        } else {
+          line.textContent = "Chưa có dữ liệu tồn kho";
+        }
+      }
+
+      function updateAllTonkho() {
+        var rows = el.rows.querySelectorAll(".item-row");
+        for (var i = 0; i < rows.length; i++) updateRowTonkho(rows[i]);
+      }
+
+      /* ---------- Dòng đăng ký ---------- */
+
+      function buildOptions(select, values, placeholder) {
+        var opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = placeholder;
+        select.appendChild(opt);
+        values.forEach(function (v) {
+          var o = document.createElement("option");
+          o.value = v;
+          o.textContent = v;
+          select.appendChild(o);
+        });
+      }
+
+      function rowCount() {
+        return el.rows.querySelectorAll(".item-row").length;
+      }
+
+      function refreshRowStates() {
+        var rows = el.rows.querySelectorAll(".item-row");
+        var single = rows.length <= 1;
+        for (var i = 0; i < rows.length; i++) {
+          rows[i].querySelector(".btn-del").disabled = single;
+        }
+        var full = rows.length >= MAX_ROWS;
+        el.btnAddRow.disabled = full;
+        el.maxNote.hidden = !full;
+      }
+
+      function updateTotal() {
+        var total = 0;
+        var inputs = el.rows.querySelectorAll(".f-qty");
+        for (var i = 0; i < inputs.length; i++) {
+          var n = parseInt(inputs[i].value, 10);
+          if (!isNaN(n) && n > 0) total += n;
+        }
+        el.totalQty.textContent = total;
+      }
+
+      function addRow() {
+        if (rowCount() >= MAX_ROWS) return;
+        var row = document.createElement("div");
+        row.className = "item-row";
+        row._tonkho = null;
+
+        var cellLoai = document.createElement("div");
+        cellLoai.className = "cell loai";
+        var labLoai = document.createElement("label");
+        labLoai.textContent = "Loại áo";
+        var selLoai = document.createElement("select");
+        selLoai.className = "f-loai";
+        buildOptions(selLoai, LOAI_AO, "— Chọn loại áo —");
+        cellLoai.appendChild(labLoai);
+        cellLoai.appendChild(selLoai);
+
+        var cellSize = document.createElement("div");
+        cellSize.className = "cell size";
+        var labSize = document.createElement("label");
+        labSize.textContent = "Size";
+        var selSize = document.createElement("select");
+        selSize.className = "f-size";
+        buildOptions(selSize, SIZES, "— Size —");
+        cellSize.appendChild(labSize);
+        cellSize.appendChild(selSize);
+
+        var cellQty = document.createElement("div");
+        cellQty.className = "cell qty";
+        var labQty = document.createElement("label");
+        labQty.textContent = "Số lượng";
+        var inpQty = document.createElement("input");
+        inpQty.type = "text";
+        inpQty.inputMode = "numeric";
+        inpQty.className = "f-qty";
+        inpQty.placeholder = "0";
+        inpQty.setAttribute("autocomplete", "off");
+        cellQty.appendChild(labQty);
+        cellQty.appendChild(inpQty);
+
+        var btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-del";
+        btnDel.textContent = "×";
+        btnDel.setAttribute("aria-label", "Xóa dòng");
+
+        var line = document.createElement("p");
+        line.className = "tonkho";
+        line.textContent = "Chưa có dữ liệu tồn kho";
+
+        row.appendChild(cellLoai);
+        row.appendChild(cellSize);
+        row.appendChild(cellQty);
+        row.appendChild(btnDel);
+        row.appendChild(line);
+
+        selLoai.addEventListener("change", function () {
+          if (selLoai.value) selLoai.classList.remove("invalid");
+          updateRowTonkho(row);
+        });
+        selSize.addEventListener("change", function () {
+          if (selSize.value) selSize.classList.remove("invalid");
+          updateRowTonkho(row);
+        });
+        inpQty.addEventListener("input", function () {
+          var digits = inpQty.value.replace(/\D/g, "");
+          if (digits !== inpQty.value) inpQty.value = digits;
+          var n = parseInt(inpQty.value, 10);
+          if (!isNaN(n) && n > 0) inpQty.classList.remove("invalid");
+          updateTotal();
+        });
+        btnDel.addEventListener("click", function () {
+          if (rowCount() <= 1) return;
+          row.remove();
+          refreshRowStates();
+          updateTotal();
+        });
+
+        el.rows.appendChild(row);
+        refreshRowStates();
+        updateRowTonkho(row);
+        updateTotal();
+      }
+
+      el.btnAddRow.addEventListener("click", function () { addRow(); });
+
+      /* ---------- Kiểm tra dữ liệu ---------- */
+
+      function setInvalid(input, bad) {
+        if (bad) input.classList.add("invalid");
+        else input.classList.remove("invalid");
+      }
+
+      function validate() {
+        var errors = [];
+
+        var hub = findHubByMa(el.maHub.value);
+        if (el.maHub.value.trim() === "") {
+          errors.push("Mã HUB (chưa chọn HUB)");
+          setInvalid(el.maHub, true);
+          el.hubMsg.hidden = true;
+        } else if (!hub) {
+          errors.push("Mã HUB — Không thấy HUB khớp");
+          setInvalid(el.maHub, true);
+          el.hubMsg.hidden = false;
+        } else {
+          setInvalid(el.maHub, false);
+          el.hubMsg.hidden = true;
+          if (!selectedHub || selectedHub.ma !== hub.ma) selectedHub = hub;
+        }
+
+        if (el.nguoiLienHe.value.trim() === "") {
+          errors.push("Người liên hệ");
+          setInvalid(el.nguoiLienHe, true);
+        } else setInvalid(el.nguoiLienHe, false);
+
+        var sdt = el.sdt.value.trim();
+        if (!/^0\d{9}$/.test(sdt)) {
+          errors.push("SĐT liên hệ (phải đúng 10 chữ số, bắt đầu bằng 0)");
+          setInvalid(el.sdt, true);
+        } else setInvalid(el.sdt, false);
+
+        var rows = el.rows.querySelectorAll(".item-row");
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          var loai = r.querySelector(".f-loai");
+          var size = r.querySelector(".f-size");
+          var qty = r.querySelector(".f-qty");
+          var n = parseInt(qty.value, 10);
+          if (!loai.value) { errors.push("Dòng " + (i + 1) + ": Loại áo"); setInvalid(loai, true); }
+          else setInvalid(loai, false);
+          if (!size.value) { errors.push("Dòng " + (i + 1) + ": Size"); setInvalid(size, true); }
+          else setInvalid(size, false);
+          if (isNaN(n) || n <= 0) { errors.push("Dòng " + (i + 1) + ": Số lượng"); setInvalid(qty, true); }
+          else setInvalid(qty, false);
+        }
+
+        return errors;
+      }
+
+      function showBanner(errors) {
+        el.banner.className = "banner error";
+        el.banner.innerHTML = "";
+        var p = document.createElement("p");
+        p.textContent = "Còn thiếu hoặc chưa đúng, kiểm tra lại giúp:";
+        var ul = document.createElement("ul");
+        errors.forEach(function (e) {
+          var li = document.createElement("li");
+          li.textContent = e;
+          ul.appendChild(li);
+        });
+        el.banner.appendChild(p);
+        el.banner.appendChild(ul);
+        el.banner.hidden = false;
+        el.banner.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function showWarnBanner(text) {
+        el.banner.className = "banner warn";
+        el.banner.innerHTML = "";
+        var p = document.createElement("p");
+        p.textContent = text;
+        el.banner.appendChild(p);
+        el.banner.hidden = false;
+        el.banner.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function hideBanner() { el.banner.hidden = true; }
+
+      // Gỡ viền đỏ ngay khi nhập đúng.
+      el.nguoiLienHe.addEventListener("input", function () {
+        if (el.nguoiLienHe.value.trim() !== "") el.nguoiLienHe.classList.remove("invalid");
+      });
+      el.sdt.addEventListener("input", function () {
+        var digits = el.sdt.value.replace(/\D/g, "").slice(0, 10);
+        if (digits !== el.sdt.value) el.sdt.value = digits;
+        if (/^0\d{9}$/.test(el.sdt.value)) el.sdt.classList.remove("invalid");
+      });
+
+      /* ---------- Gửi đăng ký ---------- */
+
+      function buildPayload() {
+        var hub = findHubByMa(el.maHub.value);
+        var items = [];
+        var rows = el.rows.querySelectorAll(".item-row");
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          items.push({
+            loaiAo: r.querySelector(".f-loai").value,
+            size: r.querySelector(".f-size").value,
+            soLuong: parseInt(r.querySelector(".f-qty").value, 10) || 0,
+            tonKho: (r._tonkho === null || r._tonkho === undefined) ? "" : r._tonkho
+          });
+        }
+        return {
+          maHUB: hub ? hub.ma : el.maHub.value.trim(),
+          tenHUB: el.tenHub.value.trim() || (hub ? hub.ten : ""),
+          nguoiLienHe: el.nguoiLienHe.value.trim(),
+          sdt: el.sdt.value.trim(),
+          ghiChu: el.ghiChu.value.trim(),
+          items: items
+        };
+      }
+
+      function sendRegistration() {
+        sending = true;
+        el.btnSubmit.disabled = true;
+        el.btnSubmit.textContent = "Đang gửi…";
+        fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(buildPayload())
+        })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            sending = false;
+            el.btnSubmit.disabled = false;
+            if (data && data.ok && data.maDon) {
+              hideBanner();
+              el.successMaDon.textContent = data.maDon;
+              el.successBox.hidden = false;
+              el.form.hidden = true;
+              el.successBox.scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+              el.btnSubmit.textContent = warned ? "Đã thấy cảnh báo — Gửi tiếp" : "Gửi đăng ký";
+              showWarnBanner("Gửi chưa thành công" + (data && data.error ? ": " + data.error : "") + ". Kiểm tra lại rồi bấm gửi lại giúp.");
+            }
+          })
+          .catch(function () {
+            sending = false;
+            el.btnSubmit.disabled = false;
+            el.btnSubmit.textContent = warned ? "Đã thấy cảnh báo — Gửi tiếp" : "Gửi đăng ký";
+            showWarnBanner("Gửi chưa thành công do lỗi kết nối. Kiểm tra mạng rồi bấm gửi lại giúp.");
+          });
+      }
+
+      el.form.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (sending) return;
+        var errors = validate();
+        if (errors.length) {
+          showBanner(errors);
+          if (!warned) {
+            warned = true;
+            el.btnSubmit.textContent = "Đã thấy cảnh báo — Gửi tiếp";
+          }
+          return;
+        }
+        hideBanner();
+        if (!APPS_SCRIPT_URL) {
+          showWarnBanner("Form chưa kết nối máy chủ, vui lòng thử lại sau");
+          return;
+        }
+        sendRegistration();
+      });
+
+      /* ---------- Đăng ký thêm: reset form ---------- */
+
+      el.btnAgain.addEventListener("click", function () {
+        el.successBox.hidden = true;
+        hideBanner();
+        el.form.hidden = false;
+        el.maHub.value = "";
+        el.tenHub.value = "";
+        el.nguoiLienHe.value = "";
+        el.sdt.value = "";
+        el.ghiChu.value = "";
+        el.hubMsg.hidden = true;
+        selectedHub = null;
+        tonkhoMap = null;
+        tonkhoLoading = false;
+        warned = false;
+        el.btnSubmit.textContent = "Gửi đăng ký";
+        el.rows.innerHTML = "";
+        addRow();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* ---------- Khởi tạo ---------- */
+      addRow();
+      loadHubsFromServer();
+    </script>
+  </body>
+</html>
