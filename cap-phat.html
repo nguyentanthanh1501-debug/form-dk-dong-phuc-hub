@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cấp phát đồng phục cho cửa hàng</title>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("cap-phat-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  
+  // Quet QR nhan vien bang camera (html5-qrcode tu CDN).
+  var qrScanner = null;
+  function dungQuet() {
+    if (qrScanner) { qrScanner.stop().catch(function () {}); qrScanner = null; }
+    document.getElementById("btnDungQuet").style.display = "none";
+    document.getElementById("qrReader").innerHTML = "";
+  }
+  document.getElementById("btnDungQuet").addEventListener("click", dungQuet);
+  document.getElementById("btnQuetQR").addEventListener("click", function () {
+    function batDau() {
+      document.getElementById("btnDungQuet").style.display = "";
+      qrScanner = new Html5Qrcode("qrReader");
+      qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, function (decoded) {
+        dungQuet();
+        var text = String(decoded || "").trim();
+        // QR co the chua ma NV don thuan, hoac dang "MA|HO TEN|..." / JSON.
+        var ma = text, ten = "", ch = "";
+        try { var obj = JSON.parse(text); ma = obj.maNV || obj.ma || obj.id || text; ten = obj.hoTen || obj.ten || obj.name || ""; ch = obj.cuaHang || obj.cuaHangLamViec || obj.store || ""; }
+        catch (e) {
+          var parts = text.split(/[|\n;\t]/).map(function (x) { return x.trim(); }).filter(Boolean);
+          if (parts.length > 1) { ma = parts[0]; ten = parts[1]; ch = parts[2] || ""; }
+        }
+        document.getElementById("maNV").value = ma;
+        if (ten) document.getElementById("hoTenNV").value = ten;
+        if (ch) document.getElementById("cuaHang").value = ch;
+        setStatus(hubStatus, "Đã quét QR: " + ma + (ten ? " — " + ten : "") + ". Kiểm tra lại rồi nhập số lượng cấp phát.", "ok");
+      }, function () {}).catch(function (err) {
+        setStatus(hubStatus, "Không mở được camera: " + err + ". Anh kiểm tra quyền camera của trình duyệt.", "err");
+        dungQuet();
+      });
+    }
+    if (window.Html5Qrcode) batDau();
+    else {
+      var sc = document.createElement("script");
+      sc.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+      sc.onload = batDau;
+      sc.onerror = function () { setStatus(hubStatus, "Không tải được thư viện quét QR, anh gõ mã NV tay giúp em.", "err"); };
+      document.head.appendChild(sc);
+    }
+  });
+})();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f6f7f9; color: #1f2430; font-size: 15px; line-height: 1.45; }
+  @media screen and (min-width: 1024px) {
+    body { background-image: linear-gradient(rgba(246,247,249,.64), rgba(246,247,249,.64)), url("bg-dong-phuc-v2.jpg"); background-size: cover; background-position: center; background-attachment: fixed; }
+    html[data-theme="dark"] body { background-image: linear-gradient(rgba(18,21,28,.72), rgba(18,21,28,.72)), url("bg-dong-phuc-v2.jpg"); background-size: cover; background-position: center; background-attachment: fixed; }
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 12px 32px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h1 { margin: 0; font-size: 22px; color: #c8102e; }
+  .subtitle { color: #5b6472; margin-top: 4px; font-size: 14px; }
+  .panel { background: #fff; border-radius: 12px; padding: 16px; margin-top: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel h2 { margin: 0 0 10px; font-size: 17px; color: #0b7a43; }
+  label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 5px; }
+  input[type="text"], select { width: 100%; padding: 8px 10px; border: 1px solid #cfd6df; border-radius: 8px; font-size: 15px; background: #fff; color: #1f2430; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > div { flex: 1 1 260px; }
+  button { padding: 8px 16px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; color: #1f2430; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 38px; }
+  .btn-primary { background: #0b7a43; border-color: #0b7a43; color: #fff; }
+  .btn-red { background: #c8102e; border-color: #c8102e; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #dfe4ec; padding: 6px 8px; text-align: center; }
+  th { background: #0b7a43; color: #fff; }
+  td.loai { text-align: left; font-weight: 700; }
+  td input { width: 64px; padding: 5px 6px; border: 1px solid #cfd6df; border-radius: 6px; text-align: center; font-size: 14px; background: #fff; color: #1f2430; }
+  .scroll { overflow-x: auto; }
+  .status { margin-top: 10px; font-size: 14px; color: #5b6472; }
+  .status.err { color: #c8102e; font-weight: 700; }
+  .status.ok { color: #0b7a43; font-weight: 700; }
+  a { color: #0b7a43; font-weight: 700; }
+  html[data-theme="dark"] body { background: #12151c; color: #e8ebf1; }
+  html[data-theme="dark"] header, html[data-theme="dark"] .panel { background: #1c212b; }
+  html[data-theme="dark"] h1 { color: #ff5c73; }
+  html[data-theme="dark"] .subtitle, html[data-theme="dark"] .status { color: #9aa4b5; }
+  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] select, html[data-theme="dark"] td input, html[data-theme="dark"] button { background: #12151c; color: #e8ebf1; border-color: #3a4252; }
+  html[data-theme="dark"] th, html[data-theme="dark"] td { border-color: #3a4252; }
+  html[data-theme="dark"] .btn-primary { background: #0b7a43; color: #fff; }
+  html[data-theme="dark"] .btn-red { background: #c8102e; color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Cấp phát đồng phục cho cửa hàng</h1>
+      <div class="subtitle">HUB phát áo cho cửa hàng — hệ thống tự trừ tồn kho HUB. <a href="ton-kho.html">Quản lý tồn kho</a> · <a href="index.html">Đăng ký đồng phục</a></div>
+    </div>
+    <button id="themeBtn" type="button">🌙 Tối</button>
+  </header>
+
+  <section class="panel">
+    <h2>1. HUB và cửa hàng nhận</h2>
+    <div class="row">
+      <div><label for="hubSearch">Tìm HUB (mã hoặc tên)</label><input id="hubSearch" type="text" placeholder="Ví dụ: 3234"></div>
+      <div><label for="hubSelect">Chọn HUB</label><select id="hubSelect"><option value="">Đang tải danh sách HUB…</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div><label for="cuaHang">Cửa hàng nhận (mã / tên) *</label><input id="cuaHang" type="text" placeholder="Ví dụ: 1234 — WM+ ..."></div>
+      <div><label for="maNV">Mã nhân viên (quét QR)</label><input id="maNV" type="text" placeholder="Quét QR hoặc gõ mã NV"></div>
+      <div><label for="hoTenNV">Họ tên nhân viên</label><input id="hoTenNV" type="text" placeholder="Họ tên NV nhận áo"></div>
+      <div><label for="ghiChu">Ghi chú</label><input id="ghiChu" type="text" placeholder="Không bắt buộc"></div>
+    </div>
+    <div class="row" style="margin-top:10px"><div style="flex:0 0 auto"><button id="btnQuetQR" class="btn-primary" type="button">📷 Quét QR nhân viên</button></div><div style="flex:0 0 auto"><button id="btnDungQuet" type="button" style="display:none">Dừng quét</button></div></div>
+    <div id="qrReader" style="max-width:420px;margin-top:10px"></div>
+    <div class="status" id="hubStatus"></div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Số lượng cấp phát (số nhỏ dưới ô là tồn kho hiện tại)</h2>
+    <div class="scroll"><table id="bangCapPhat"></table></div>
+    <div class="row" style="margin-top:12px">
+      <div style="flex:0 0 auto"><button id="btnCapPhat" class="btn-red" type="button">Cấp phát &amp; trừ tồn kho</button></div>
+      <div class="status" id="capStatus" style="margin-top:0"></div>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  "use strict";
+  var API = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
+  var LOAI = ["Áo WinMart+ Thun Nam", "Áo WinMart+ Thun Nữ", "Áo Winlife Thun Nam", "Áo Winlife Thun Nữ", "Áo Win ON"];
+  var SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+  var hubs = [], tonKho = {};
+  var hubSelect = document.getElementById("hubSelect");
+  var hubSearch = document.getElementById("hubSearch");
+  var hubStatus = document.getElementById("hubStatus");
+  var capStatus = document.getElementById("capStatus");
+
+  function setStatus(el, msg, cls) { el.textContent = msg; el.className = "status" + (cls ? " " + cls : ""); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+  var themeBtn = document.getElementById("themeBtn");
+  function renderThemeBtn() { themeBtn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "☀️ Sáng" : "🌙 Tối"; }
+  themeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("cap-phat-theme", next); } catch (e) {}
+    renderThemeBtn();
+  });
+  renderThemeBtn();
+
+  function renderTable() {
+    var html = "<tr><th>Loại áo</th>" + SIZES.map(function (s) { return "<th>" + s + "</th>"; }).join("") + "<th>Tổng cấp</th></tr>";
+    LOAI.forEach(function (loai, li) {
+      html += '<tr><td class="loai">' + esc(loai) + "</td>";
+      SIZES.forEach(function (size, si) {
+        var ton = tonKho[loai + "|" + size];
+        html += '<td><input type="number" min="0" step="1" inputmode="numeric" data-loai="' + li + '" data-size="' + si + '" placeholder="0"><div style="font-size:12px;color:#888">tồn: ' + (ton == null ? 0 : ton) + "</div></td>";
+      });
+      html += '<td class="tong" data-loai="' + li + '">0</td></tr>';
+    });
+    document.getElementById("bangCapPhat").innerHTML = html;
+    document.querySelectorAll("#bangCapPhat input").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        var li = inp.getAttribute("data-loai"), tong = 0;
+        document.querySelectorAll('#bangCapPhat input[data-loai="' + li + '"]').forEach(function (x) { tong += Number(x.value) || 0; });
+        document.querySelector('#bangCapPhat .tong[data-loai="' + li + '"]').textContent = tong;
+      });
+    });
+  }
+  renderTable();
+
+  function renderHubOptions(filter) {
+    var f = (filter || "").toLowerCase();
+    var list = hubs.filter(function (h) { return !f || (h.ma + " " + h.ten).toLowerCase().indexOf(f) >= 0; });
+    hubSelect.innerHTML = '<option value="">— Chọn HUB —</option>' + list.map(function (h) {
+      return '<option value="' + esc(h.ma) + '">' + esc(h.ma) + " — " + esc(h.ten) + "</option>";
+    }).join("");
+  }
+
+  fetch(API + "?action=hubs").then(function (r) { return r.json(); }).then(function (data) {
+    hubs = data.hubs || [];
+    renderHubOptions("");
+    setStatus(hubStatus, "Đã tải " + hubs.length + " HUB.", "");
+  }).catch(function () { setStatus(hubStatus, "Không tải được danh sách HUB, thử tải lại trang.", "err"); });
+
+  hubSearch.addEventListener("input", function () { renderHubOptions(hubSearch.value.trim()); });
+
+  hubSelect.addEventListener("change", function () {
+    tonKho = {};
+    if (!hubSelect.value) { renderTable(); return; }
+    setStatus(hubStatus, "Đang tải tồn kho HUB " + hubSelect.value + "…", "");
+    fetch(API + "?action=tonkho&hub=" + encodeURIComponent(hubSelect.value)).then(function (r) { return r.json(); }).then(function (data) {
+      (data.tonkho || []).forEach(function (t) { tonKho[t.loaiAo + "|" + t.size] = t.tonKho; });
+      renderTable();
+      setStatus(hubStatus, "Tồn kho HUB " + hubSelect.value + " đã tải.", "ok");
+    }).catch(function () { setStatus(hubStatus, "Không tải được tồn kho.", "err"); });
+  });
+
+  document.getElementById("btnCapPhat").addEventListener("click", function () {
+    var maHUB = hubSelect.value;
+    var cuaHang = document.getElementById("cuaHang").value.trim();
+    if (!maHUB) { setStatus(capStatus, "Chưa chọn HUB.", "err"); return; }
+    if (!cuaHang) { setStatus(capStatus, "Chưa nhập cửa hàng nhận.", "err"); return; }
+    var hub = hubs.filter(function (h) { return h.ma === maHUB; })[0] || {};
+    var items = [];
+    document.querySelectorAll("#bangCapPhat input").forEach(function (inp) {
+      var sl = Number(inp.value) || 0;
+      if (sl > 0) items.push({ loaiAo: LOAI[Number(inp.getAttribute("data-loai"))], size: SIZES[Number(inp.getAttribute("data-size"))], soLuong: sl });
+    });
+    if (!items.length) { setStatus(capStatus, "Chưa nhập số lượng cấp phát.", "err"); return; }
+    var tong = items.reduce(function (a, x) { return a + x.soLuong; }, 0);
+    if (!window.confirm("Cấp phát " + tong + " áo từ HUB " + maHUB + " cho " + cuaHang + "? Tồn kho sẽ bị trừ ngay.")) return;
+    setStatus(capStatus, "Đang cấp phát…", "");
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
+      action: "capPhat", maHUB: maHUB, tenHUB: hub.ten || "", cuaHang: cuaHang,
+      maNV: document.getElementById("maNV").value.trim(), hoTenNV: document.getElementById("hoTenNV").value.trim(), nguoiNhan: document.getElementById("hoTenNV").value.trim(),
+      ghiChu: document.getElementById("ghiChu").value.trim(), items: items
+    }) }).then(function (r) { return r.json(); }).then(function (data) {
+      if (!data.ok) throw new Error(data.error || "Cấp phát thất bại");
+      setStatus(capStatus, "Đã cấp phát " + data.tongCapPhat + " áo cho " + cuaHang + ", tồn kho HUB đã trừ.", "ok");
+      items.forEach(function (x) { tonKho[x.loaiAo + "|" + x.size] = (tonKho[x.loaiAo + "|" + x.size] || 0) - x.soLuong; });
+      renderTable();
+    }).catch(function (err) { setStatus(capStatus, err.message || "Cấp phát thất bại, thử lại.", "err"); });
+  });
+
+  // Quet QR nhan vien bang camera (html5-qrcode tu CDN).
+  var qrScanner = null;
+  function dungQuet() {
+    if (qrScanner) { qrScanner.stop().catch(function () {}); qrScanner = null; }
+    document.getElementById("btnDungQuet").style.display = "none";
+    document.getElementById("qrReader").innerHTML = "";
+  }
+  document.getElementById("btnDungQuet").addEventListener("click", dungQuet);
+  document.getElementById("btnQuetQR").addEventListener("click", function () {
+    function batDau() {
+      document.getElementById("btnDungQuet").style.display = "";
+      qrScanner = new Html5Qrcode("qrReader");
+      qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, function (decoded) {
+        dungQuet();
+        var text = String(decoded || "").trim();
+        // QR co the chua ma NV don thuan, hoac dang "MA|HO TEN|..." / JSON.
+        var ma = text, ten = "", ch = "";
+        try { var obj = JSON.parse(text); ma = obj.maNV || obj.ma || obj.id || text; ten = obj.hoTen || obj.ten || obj.name || ""; ch = obj.cuaHang || obj.cuaHangLamViec || obj.store || ""; }
+        catch (e) {
+          var parts = text.split(/[|\n;\t]/).map(function (x) { return x.trim(); }).filter(Boolean);
+          if (parts.length > 1) { ma = parts[0]; ten = parts[1]; ch = parts[2] || ""; }
+        }
+        document.getElementById("maNV").value = ma;
+        if (ten) document.getElementById("hoTenNV").value = ten;
+        if (ch) document.getElementById("cuaHang").value = ch;
+        setStatus(hubStatus, "Đã quét QR: " + ma + (ten ? " — " + ten : "") + ". Kiểm tra lại rồi nhập số lượng cấp phát.", "ok");
+      }, function () {}).catch(function (err) {
+        setStatus(hubStatus, "Không mở được camera: " + err + ". Anh kiểm tra quyền camera của trình duyệt.", "err");
+        dungQuet();
+      });
+    }
+    if (window.Html5Qrcode) batDau();
+    else {
+      var sc = document.createElement("script");
+      sc.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
+      sc.onload = batDau;
+      sc.onerror = function () { setStatus(hubStatus, "Không tải được thư viện quét QR, anh gõ mã NV tay giúp em.", "err"); };
+      document.head.appendChild(sc);
+    }
+  });
+})();
+</script>
+</body>
+</html>
