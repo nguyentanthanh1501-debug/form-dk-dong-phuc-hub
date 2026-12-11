@@ -93,17 +93,22 @@
     <div class="status" id="status">Chọn HUB để xem tồn kho hiện tại.</div>
   </section>
 
-  <section class="panel">
-    <h2>2. Tổng tồn kho toàn hệ thống</h2>
-    <div class="scroll">
-      <table id="bangTong">
-        <thead><tr><th style="text-align:left">Loại áo</th><th>M</th><th>L</th><th>XL</th><th>2XL</th><th>3XL</th><th>4XL</th><th>5XL</th><th>Tổng</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="status" id="statusTong"></div>
-  </section>
 
+
+  <section class="panel">
+    <h2>2. Dành cho Hành chính</h2>
+    <div class="row">
+      <div><label for="pinHC">Mã PIN Hành chính</label><input type="password" id="pinHC" inputmode="numeric" placeholder="Chỉ Hành chính xem tổng và lịch sử"></div>
+      <button type="button" class="btn-primary" id="btnXemHC">Xem tổng &amp; lịch sử</button>
+    </div>
+    <div class="status" id="statusHC"></div>
+    <div id="khuHC" style="display:none">
+      <h3 style="color:#0b7a43">Tổng tồn kho toàn hệ thống</h3>
+      <div class="scroll"><table id="bangTong"><thead><tr><th>Loại áo</th><th>M</th><th>L</th><th>XL</th><th>2XL</th><th>3XL</th><th>4XL</th><th>5XL</th><th>Tổng</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="color:#0b7a43">Lịch sử biến động gần nhất</h3>
+      <div class="scroll"><table id="bangLichSu"><thead><tr><th>Thời gian</th><th>HUB</th><th>Loại áo</th><th>Size</th><th>Tồn cũ</th><th>Tồn mới</th><th>Chênh lệch</th><th>Lý do</th></tr></thead><tbody></tbody></table></div>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -155,7 +160,32 @@ function veBangNhap(tonkhoMap) {
 
 function taiTonKhoHub() {
   var ma = el("hubSelect").value;
-  if (!ma) { veBangNhap({}); return; }
+  if (!ma) { 
+el("btnXemHC").addEventListener("click", function () {
+  var pin = el("pinHC").value.trim();
+  if (!pin) { setStatus("statusHC", "Nhập mã PIN Hành chính.", "err"); return; }
+  setStatus("statusHC", "Đang tải…");
+  fetch(API_BASE, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "xemTongHC", pin: pin }) })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data.ok) { setStatus("statusHC", data.error || "Sai mã PIN Hành chính.", "err"); return; }
+      var res = [data, data];
+    var tongTheo = {};
+    LOAI_AO.forEach(function (loai) { tongTheo[loai] = {}; SIZES.forEach(function (s) { tongTheo[loai][s] = 0; }); });
+    (res[0].tonkho || []).forEach(function (x) { if (tongTheo[x.loaiAo]) tongTheo[x.loaiAo][x.size] = (tongTheo[x.loaiAo][x.size] || 0) + (Number(x.tonKho) || 0); });
+    el("bangTong").querySelector("tbody").innerHTML = LOAI_AO.map(function (loai) {
+      var tong = SIZES.reduce(function (a, s) { return a + tongTheo[loai][s]; }, 0);
+      return "<tr><td>" + esc(loai) + "</td>" + SIZES.map(function (s) { return "<td>" + tongTheo[loai][s] + "</td>"; }).join("") + "<td><strong>" + tong + "</strong></td></tr>";
+    }).join("");
+    el("bangLichSu").querySelector("tbody").innerHTML = (res[1].lichSu || []).map(function (x) {
+      return "<tr><td>" + esc(x.thoiGian) + "</td><td>" + esc(x.tenHUB || x.maHUB) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.cu + "</td><td>" + x.moi + "</td><td>" + (x.chenh > 0 ? "+" : "") + x.chenh + "</td><td>" + esc(x.lyDo) + "</td></tr>";
+    }).join("");
+    el("khuHC").style.display = "";
+    setStatus("statusHC", "Đã tải.", "ok");
+  }).catch(function () { setStatus("statusHC", "Không tải được, thử lại sau.", "err"); });
+});
+
+veBangNhap({}); return; }
   setStatus("status", "Đang tải tồn kho HUB " + ma + "…");
   fetch(API_BASE + "?action=tonkho&hub=" + encodeURIComponent(ma))
     .then(function (r) { return r.json(); })
@@ -168,28 +198,6 @@ function taiTonKhoHub() {
     .catch(function () { setStatus("status", "Không tải được tồn kho, kiểm tra mạng rồi thử lại.", "err"); });
 }
 
-function taiTong() {
-  fetch(API_BASE + "?action=tonkhoAll")
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      var items = data.tonkho || data.items || [];
-      var tongTheo = {};
-      LOAI_AO.forEach(function (loai) { tongTheo[loai] = {}; SIZES.forEach(function (s) { tongTheo[loai][s] = 0; }); });
-      items.forEach(function (it) {
-        if (!tongTheo[it.loaiAo]) { tongTheo[it.loaiAo] = {}; SIZES.forEach(function (s) { tongTheo[it.loaiAo][s] = 0; }); }
-        tongTheo[it.loaiAo][it.size] = (tongTheo[it.loaiAo][it.size] || 0) + (Number(it.tonKho) || 0);
-      });
-      var tongHet = 0;
-      el("bangTong").querySelector("tbody").innerHTML = Object.keys(tongTheo).map(function (loai) {
-        var tong = 0;
-        var o = SIZES.map(function (s) { tong += tongTheo[loai][s] || 0; return "<td>" + (tongTheo[loai][s] || 0) + "</td>"; }).join("");
-        tongHet += tong;
-        return '<tr><td class="loai">' + esc(loai) + "</td>" + o + "<td><strong>" + tong + "</strong></td></tr>";
-      }).join("");
-      setStatus("statusTong", "Tổng tồn kho toàn hệ thống: " + tongHet + " áo.");
-    })
-    .catch(function () { setStatus("statusTong", "Không tải được tổng tồn kho.", "err"); });
-}
 
 
 function locHub() {
@@ -241,7 +249,6 @@ el("btnLuu").addEventListener("click", function () {
         return;
       }
       setStatus("status", "Đã lưu tồn kho HUB " + ma + " (" + data.soDongDoi + " ô thay đổi).", "ok");
-      taiTong();
     })
     .catch(function () { btn.disabled = false; setStatus("status", "Không lưu được, kiểm tra mạng rồi thử lại.", "err"); });
 });
@@ -251,7 +258,6 @@ fetch(API_BASE + "?action=hubs")
   .then(function (r) { return r.json(); })
   .then(function (data) { hubs = data.hubs || []; locHub(); })
   .catch(function () { el("hubSelect").innerHTML = '<option value="">Không tải được danh sách HUB</option>'; });
-taiTong();
 </script>
 </body>
 </html>
