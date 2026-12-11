@@ -236,6 +236,8 @@
   .to-don td.can-giua, .to-don th.can-giua { text-align: center; }
   .to-don tr.tong td { font-weight: 800; background: #e9f7ee; }
   .to-don tr.tong .so-tong { color: #c8102e; }
+  .to-don .tong-chung { margin: 12px 0 4px; padding: 9px 12px; background: #e9f7ee; border: 1px solid #0b7a43; border-radius: 6px; font-weight: 800; font-size: 16px; text-align: right; }
+  .to-don .tong-chung strong { color: #c8102e; }
   .to-don .ghi-chu { margin: 6px 0 0; }
   .to-don .ky-ten { display: flex; gap: 24px; margin-top: 14px; text-align: center; page-break-inside: avoid; }
   .to-don .ky-ten > div { flex: 1; }
@@ -941,6 +943,7 @@ function dungToDon(don, coTonKho) {
     "</tbody></table>" +
     "<h3>CHI TIẾT ĐĂNG KÝ</h3>" +
     phanChiTiet +
+    '<p class="tong-chung">TỔNG SỐ LƯỢNG ĐĂNG KÝ: <strong>' + dinhDangSo(don.tongSL) + " áo</strong></p>" +
     (don.ghiChu ? '<p class="ghi-chu"><strong>Ghi chú:</strong> ' + esc(don.ghiChu) + "</p>" : "") +
     '<div class="ky-ten">' +
     "<div>" +
