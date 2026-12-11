@@ -28,13 +28,13 @@
       /* Chế độ sáng (mặc định) */
       :root {
         color-scheme: light;
-        --bg: #eef1f4;
+        --bg: #f6f7f9;
         --card: #ffffff;
-        --ink: #1c2733;
-        --ink-soft: #5a6a78;
-        --line: #d3dbe2;
+        --ink: #1f2430;
+        --ink-soft: #5b6472;
+        --line: #cfd6df;
         --field-bg: #ffffff;
-        --accent: #b91c28;
+        --accent: #c8102e;
         --accent-ink: #ffffff;
         --accent-soft: #fdecec;
         --green: #0b7a43;
@@ -53,16 +53,16 @@
          Tờ ĐƠN ĐẶT HÀNG (.phieu-paper) dùng màu cố định trắng/đen nên không đổi theo chế độ. */
       :root[data-theme="dark"] {
         color-scheme: dark;
-        --bg: #101418;
-        --card: #1a2027;
-        --ink: #e8edf1;
-        --ink-soft: #9fb0bf;
+        --bg: #12151c;
+        --card: #1c212b;
+        --ink: #e8ebf1;
+        --ink-soft: #9aa4b5;
         --line: #333e49;
-        --field-bg: #141a20;
-        --accent: #e0443a;
+        --field-bg: #12151c;
+        --accent: #c8102e;
         --accent-ink: #ffffff;
         --accent-soft: #3a1d1c;
-        --green: #32d583;
+        --green: #0b7a43;
         --danger: #f97066;
         --danger-bg: #3a1d1c;
         --ok: #32d583;
@@ -78,16 +78,16 @@
       @media (prefers-color-scheme: dark) {
         :root:not([data-theme]) {
           color-scheme: dark;
-          --bg: #101418;
-          --card: #1a2027;
-          --ink: #e8edf1;
-          --ink-soft: #9fb0bf;
+          --bg: #12151c;
+          --card: #1c212b;
+          --ink: #e8ebf1;
+          --ink-soft: #9aa4b5;
           --line: #333e49;
-          --field-bg: #141a20;
-          --accent: #e0443a;
+          --field-bg: #12151c;
+          --accent: #c8102e;
           --accent-ink: #ffffff;
           --accent-soft: #3a1d1c;
-          --green: #32d583;
+          --green: #0b7a43;
           --danger: #f97066;
           --danger-bg: #3a1d1c;
           --ok: #32d583;
@@ -506,6 +506,8 @@
         .sign-space { height: 48px; }
         .sign-line { font-size: 12px; }
       }
+          h1 { color: #c8102e; }
+      :root[data-theme="dark"] h1 { color: #ff5c73; }
     </style>
   </head>
   <body>
