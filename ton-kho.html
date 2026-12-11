@@ -28,7 +28,7 @@
   .panel { background: #fff; border-radius: 12px; padding: 16px; margin-top: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
   .panel h2 { margin: 0 0 10px; font-size: 17px; color: #0b7a43; }
   label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 5px; }
-  input[type="text"], select { width: 100%; padding: 8px 10px; border: 1px solid #cfd6df; border-radius: 8px; font-size: 15px; background: #fff; color: #1f2430; }
+  input[type="text"], input[type="password"], select { width: 100%; padding: 8px 10px; border: 1px solid #cfd6df; border-radius: 8px; font-size: 15px; background: #fff; color: #1f2430; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
   .row > div { flex: 1 1 260px; }
   button { padding: 8px 16px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; color: #1f2430; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 38px; }
@@ -48,7 +48,7 @@
   html[data-theme="dark"] header, html[data-theme="dark"] .panel { background: #1c212b; }
   html[data-theme="dark"] h1 { color: #ff5c73; }
   html[data-theme="dark"] .subtitle, html[data-theme="dark"] .status { color: #9aa4b5; }
-  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] select, html[data-theme="dark"] td input, html[data-theme="dark"] button { background: #12151c; color: #e8ebf1; border-color: #3a4252; }
+  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="password"], html[data-theme="dark"] select, html[data-theme="dark"] td input, html[data-theme="dark"] button { background: #12151c; color: #e8ebf1; border-color: #3a4252; }
   html[data-theme="dark"] th, html[data-theme="dark"] td { border-color: #3a4252; }
   html[data-theme="dark"] .btn-primary { background: #0b7a43; color: #fff; }
   html[data-theme="dark"] .btn-red { background: #c8102e; color: #fff; }
@@ -85,7 +85,7 @@
     </div>
     <div class="row" style="margin-top:12px">
       <div>
-        <label for="lyDo">Lý do cập nhật (ghi vào lịch sử)</label>
+        <label for="pinHub">Mã PIN của HUB *</label><input type="password" id="pinHub" inputmode="numeric" placeholder="Nhập mã PIN HUB được cấp" style="margin-bottom:10px"><label for="lyDo">Lý do cập nhật (ghi vào lịch sử)</label>
         <input type="text" id="lyDo" placeholder="Ví dụ: Kiểm kê tháng 12, nhập hàng từ NCC, cấp phát cửa hàng…">
       </div>
       <button type="button" class="btn-primary" id="btnLuu">Lưu tồn kho</button>
@@ -230,10 +230,9 @@ el("hubSelect").addEventListener("change", taiTonKhoHub);
 
 var pinHubDaNhap = "", pinHubMa = "";
 function hoiPinHub(ma) {
-  if (pinHubDaNhap && pinHubMa === ma) return true;
-  var pin = window.prompt("Nhập mã PIN của HUB " + ma + " để lưu tồn kho:");
-  if (pin === null || !pin.trim()) return false;
-  pinHubDaNhap = pin.trim(); pinHubMa = ma;
+  var pin = el("pinHub").value.trim();
+  if (!pin) { el("pinHub").focus(); return false; }
+  pinHubDaNhap = pin; pinHubMa = ma;
   return true;
 }
 el("btnLuu").addEventListener("click", function () {
