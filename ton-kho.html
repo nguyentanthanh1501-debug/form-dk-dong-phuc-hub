@@ -228,6 +228,14 @@ function locHub() {
 el("hubSearch").addEventListener("input", locHub);
 el("hubSelect").addEventListener("change", taiTonKhoHub);
 
+var pinHubDaNhap = "", pinHubMa = "";
+function hoiPinHub(ma) {
+  if (pinHubDaNhap && pinHubMa === ma) return true;
+  var pin = window.prompt("Nhập mã PIN của HUB " + ma + " để lưu tồn kho:");
+  if (pin === null || !pin.trim()) return false;
+  pinHubDaNhap = pin.trim(); pinHubMa = ma;
+  return true;
+}
 el("btnLuu").addEventListener("click", function () {
   var ma = el("hubSelect").value;
   if (!ma) { setStatus("status", "Chọn HUB trước khi lưu.", "err"); return; }
@@ -238,18 +246,20 @@ el("btnLuu").addEventListener("click", function () {
     items.push({ loaiAo: inp.getAttribute("data-loai"), size: inp.getAttribute("data-size"), tonKho: parseInt(inp.value, 10) || 0 });
   });
   if (!items.length) { setStatus("status", "Chưa nhập số tồn kho nào.", "err"); return; }
+  if (!hoiPinHub(ma)) { setStatus("status", "Chưa nhập mã PIN của HUB.", "err"); return; }
   var btn = el("btnLuu");
   btn.disabled = true;
   setStatus("status", "Đang lưu…");
   fetch(API_BASE, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "capNhatTonKho", maHUB: ma, tenHUB: hub ? hub.ten : "", lyDo: el("lyDo").value.trim(), items: items })
+    body: JSON.stringify({ action: "capNhatTonKho", pin: pinHubDaNhap, maHUB: ma, tenHUB: hub ? hub.ten : "", lyDo: el("lyDo").value.trim(), items: items })
   })
     .then(function (r) { return r.json(); })
     .then(function (data) {
       btn.disabled = false;
       if (!data.ok) {
+        if (String(data.error || "").indexOf("PIN") >= 0) pinHubDaNhap = "";
         setStatus("status", "Không lưu được: " + (data.error || "lỗi không rõ"), "err");
         return;
       }

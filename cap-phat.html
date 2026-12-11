@@ -12,81 +12,7 @@
       t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
     }
     document.documentElement.setAttribute("data-theme", t);
-  
-  // Quet QR nhan vien bang camera (html5-qrcode tu CDN).
-  var qrScanner = null;
-  function dungQuet() {
-    if (qrScanner) { qrScanner.stop().catch(function () {}); qrScanner = null; }
-    document.getElementById("btnDungQuet").style.display = "none";
-    document.getElementById("qrReader").innerHTML = "";
-  }
-  document.getElementById("btnDungQuet").addEventListener("click", dungQuet);
-  document.getElementById("btnQuetQR").addEventListener("click", function () {
-    function batDau() {
-      document.getElementById("btnDungQuet").style.display = "";
-      qrScanner = new Html5Qrcode("qrReader");
-      qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, function (decoded) {
-        dungQuet();
-        var text = String(decoded || "").trim();
-        // QR co the chua ma NV don thuan, hoac dang "MA|HO TEN|..." / JSON.
-        var ma = text, ten = "", ch = "";
-        try { var obj = JSON.parse(text); ma = obj.maNV || obj.ma || obj.id || text; ten = obj.hoTen || obj.ten || obj.name || ""; ch = obj.cuaHang || obj.cuaHangLamViec || obj.store || ""; }
-        catch (e) {
-          var parts = text.split(/[|\n;\t]/).map(function (x) { return x.trim(); }).filter(Boolean);
-          if (parts.length > 1) { ma = parts[0]; ten = parts[1]; ch = parts[2] || ""; }
-        }
-        document.getElementById("maNV").value = ma;
-        if (ten) document.getElementById("hoTenNV").value = ten;
-        if (ch) document.getElementById("cuaHang").value = ch;
-        setStatus(hubStatus, "Đã quét QR: " + ma + (ten ? " — " + ten : "") + ". Kiểm tra lại rồi nhập số lượng cấp phát.", "ok");
-      }, function () {}).catch(function (err) {
-        setStatus(hubStatus, "Không mở được camera: " + err + ". Anh kiểm tra quyền camera của trình duyệt.", "err");
-        dungQuet();
-      });
-    }
-    if (window.Html5Qrcode) batDau();
-    else {
-      var sc = document.createElement("script");
-      sc.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
-      sc.onload = batDau;
-      sc.onerror = function () { setStatus(hubStatus, "Không tải được thư viện quét QR, anh gõ mã NV tay giúp em.", "err"); };
-      document.head.appendChild(sc);
-    }
-  });
-
-  // Danh sach nhan vien cho nhan ao + HUB xac nhan (tru ton kho).
-  var nhanAoStatus = document.getElementById("nhanAoStatus");
-  function taiNhanAo() {
-    setStatus(nhanAoStatus, "Đang tải danh sách…", "");
-    fetch(API + "?action=danhSachNhanAo").then(function (r) { return r.json(); }).then(function (data) {
-      var ds = (data.danhSach || []).filter(function (x) { return x.trangThai === "Chờ HUB xác nhận"; });
-      var html = "<tr><th>Mã YC</th><th>Mã NV</th><th>Họ tên</th><th>Cửa hàng</th><th>Chức danh</th><th>Ngày vào làm</th><th>Loại áo</th><th>Size</th><th>SL</th><th></th></tr>";
-      if (!ds.length) html += '<tr><td colspan="10">Không có yêu cầu nào đang chờ.</td></tr>';
-      ds.forEach(function (x) {
-        html += "<tr><td>" + esc(x.maYeuCau) + "</td><td>" + esc(x.maNV) + "</td><td>" + esc(x.hoTenNV) + "</td><td>" + esc(x.maCuaHang) + "</td><td>" + esc(x.chucDanh) + "</td><td>" + esc(x.ngayVaoLam) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.soLuong + '</td><td><button type="button" class="btn-primary btn-xac-nhan" data-ma="' + esc(x.maYeuCau) + '">Xác nhận</button></td></tr>';
-      });
-      document.getElementById("bangNhanAo").innerHTML = html;
-      setStatus(nhanAoStatus, ds.length + " yêu cầu đang chờ HUB xác nhận.", "");
-      document.querySelectorAll(".btn-xac-nhan").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var maHUB = hubSelect.value;
-          if (!maHUB) { setStatus(nhanAoStatus, "Chọn HUB ở mục 1 trước khi xác nhận.", "err"); return; }
-          var hub = hubs.filter(function (h) { return h.ma === maHUB; })[0] || {};
-          if (!window.confirm("Xác nhận yêu cầu " + btn.getAttribute("data-ma") + " tại HUB " + maHUB + "? Tồn kho sẽ bị trừ.")) return;
-          btn.disabled = true;
-          fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "xacNhanNhanAo", maYeuCau: btn.getAttribute("data-ma"), maHUB: maHUB, tenHUB: hub.ten || "" }) })
-            .then(function (r) { return r.json(); }).then(function (data) {
-              if (!data.ok) throw new Error(data.error || "Xác nhận thất bại");
-              setStatus(nhanAoStatus, "Đã xác nhận " + data.maYeuCau + ", đã trừ " + data.daTru + " áo khỏi tồn kho HUB.", "ok");
-              taiNhanAo();
-            }).catch(function (err) { btn.disabled = false; setStatus(nhanAoStatus, err.message || "Xác nhận thất bại.", "err"); });
-        });
-      });
-    }).catch(function () { setStatus(nhanAoStatus, "Không tải được danh sách.", "err"); });
-  }
-  document.getElementById("btnTaiNhanAo").addEventListener("click", taiNhanAo);
-  taiNhanAo();
-})();
+  })();
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -146,12 +72,10 @@
     </div>
     <div class="row" style="margin-top:10px">
       <div><label for="cuaHang">Cửa hàng nhận (mã / tên) *</label><input id="cuaHang" type="text" placeholder="Ví dụ: 1234 — WM+ ..."></div>
-      <div><label for="maNV">Mã nhân viên (quét QR)</label><input id="maNV" type="text" placeholder="Quét QR hoặc gõ mã NV"></div>
+      <div><label for="maNV">Mã nhân viên</label><input id="maNV" type="text" placeholder="Mã NV nhận áo"></div>
       <div><label for="hoTenNV">Họ tên nhân viên</label><input id="hoTenNV" type="text" placeholder="Họ tên NV nhận áo"></div>
       <div><label for="ghiChu">Ghi chú</label><input id="ghiChu" type="text" placeholder="Không bắt buộc"></div>
     </div>
-    <div class="row" style="margin-top:10px"><div style="flex:0 0 auto"><button id="btnQuetQR" class="btn-primary" type="button">📷 Quét QR nhân viên</button></div><div style="flex:0 0 auto"><button id="btnDungQuet" type="button" style="display:none">Dừng quét</button></div></div>
-    <div id="qrReader" style="max-width:420px;margin-top:10px"></div>
     <div class="status" id="hubStatus"></div>
   </section>
 
@@ -243,6 +167,14 @@
     }).catch(function () { setStatus(hubStatus, "Không tải được tồn kho.", "err"); });
   });
 
+  var pinHubDaNhap = "", pinHubMa = "";
+  function hoiPinHub(ma) {
+    if (pinHubDaNhap && pinHubMa === ma) return true;
+    var pin = window.prompt("Nhập mã PIN của HUB " + ma + ":");
+    if (pin === null || !pin.trim()) return false;
+    pinHubDaNhap = pin.trim(); pinHubMa = ma;
+    return true;
+  }
   document.getElementById("btnCapPhat").addEventListener("click", function () {
     var maHUB = hubSelect.value;
     var cuaHang = document.getElementById("cuaHang").value.trim();
@@ -256,10 +188,11 @@
     });
     if (!items.length) { setStatus(capStatus, "Chưa nhập số lượng cấp phát.", "err"); return; }
     var tong = items.reduce(function (a, x) { return a + x.soLuong; }, 0);
+    if (!hoiPinHub(maHUB)) { setStatus(capStatus, "Chưa nhập mã PIN của HUB.", "err"); return; }
     if (!window.confirm("Cấp phát " + tong + " áo từ HUB " + maHUB + " cho " + cuaHang + "? Tồn kho sẽ bị trừ ngay.")) return;
     setStatus(capStatus, "Đang cấp phát…", "");
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
-      action: "capPhat", maHUB: maHUB, tenHUB: hub.ten || "", cuaHang: cuaHang,
+      action: "capPhat", pin: pinHubDaNhap, maHUB: maHUB, tenHUB: hub.ten || "", cuaHang: cuaHang,
       maNV: document.getElementById("maNV").value.trim(), hoTenNV: document.getElementById("hoTenNV").value.trim(), nguoiNhan: document.getElementById("hoTenNV").value.trim(),
       ghiChu: document.getElementById("ghiChu").value.trim(), items: items
     }) }).then(function (r) { return r.json(); }).then(function (data) {
@@ -270,46 +203,39 @@
     }).catch(function (err) { setStatus(capStatus, err.message || "Cấp phát thất bại, thử lại.", "err"); });
   });
 
-  // Quet QR nhan vien bang camera (html5-qrcode tu CDN).
-  var qrScanner = null;
-  function dungQuet() {
-    if (qrScanner) { qrScanner.stop().catch(function () {}); qrScanner = null; }
-    document.getElementById("btnDungQuet").style.display = "none";
-    document.getElementById("qrReader").innerHTML = "";
-  }
-  document.getElementById("btnDungQuet").addEventListener("click", dungQuet);
-  document.getElementById("btnQuetQR").addEventListener("click", function () {
-    function batDau() {
-      document.getElementById("btnDungQuet").style.display = "";
-      qrScanner = new Html5Qrcode("qrReader");
-      qrScanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 240 }, function (decoded) {
-        dungQuet();
-        var text = String(decoded || "").trim();
-        // QR co the chua ma NV don thuan, hoac dang "MA|HO TEN|..." / JSON.
-        var ma = text, ten = "", ch = "";
-        try { var obj = JSON.parse(text); ma = obj.maNV || obj.ma || obj.id || text; ten = obj.hoTen || obj.ten || obj.name || ""; ch = obj.cuaHang || obj.cuaHangLamViec || obj.store || ""; }
-        catch (e) {
-          var parts = text.split(/[|\n;\t]/).map(function (x) { return x.trim(); }).filter(Boolean);
-          if (parts.length > 1) { ma = parts[0]; ten = parts[1]; ch = parts[2] || ""; }
-        }
-        document.getElementById("maNV").value = ma;
-        if (ten) document.getElementById("hoTenNV").value = ten;
-        if (ch) document.getElementById("cuaHang").value = ch;
-        setStatus(hubStatus, "Đã quét QR: " + ma + (ten ? " — " + ten : "") + ". Kiểm tra lại rồi nhập số lượng cấp phát.", "ok");
-      }, function () {}).catch(function (err) {
-        setStatus(hubStatus, "Không mở được camera: " + err + ". Anh kiểm tra quyền camera của trình duyệt.", "err");
-        dungQuet();
+  // Danh sach nhan vien cho nhan ao + HUB xac nhan (tru ton kho).
+  var nhanAoStatus = document.getElementById("nhanAoStatus");
+  function taiNhanAo() {
+    setStatus(nhanAoStatus, "Đang tải danh sách…", "");
+    fetch(API + "?action=danhSachNhanAo").then(function (r) { return r.json(); }).then(function (data) {
+      var ds = (data.danhSach || []).filter(function (x) { return x.trangThai === "Chờ HUB xác nhận"; });
+      var html = "<tr><th>Mã YC</th><th>Mã NV</th><th>Họ tên</th><th>Cửa hàng</th><th>Chức danh</th><th>Ngày vào làm</th><th>Loại áo</th><th>Size</th><th>SL</th><th></th></tr>";
+      if (!ds.length) html += '<tr><td colspan="10">Không có yêu cầu nào đang chờ.</td></tr>';
+      ds.forEach(function (x) {
+        html += "<tr><td>" + esc(x.maYeuCau) + "</td><td>" + esc(x.maNV) + "</td><td>" + esc(x.hoTenNV) + "</td><td>" + esc(x.maCuaHang) + "</td><td>" + esc(x.chucDanh) + "</td><td>" + esc(x.ngayVaoLam) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.soLuong + '</td><td><button type="button" class="btn-primary btn-xac-nhan" data-ma="' + esc(x.maYeuCau) + '">Xác nhận</button></td></tr>';
       });
-    }
-    if (window.Html5Qrcode) batDau();
-    else {
-      var sc = document.createElement("script");
-      sc.src = "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js";
-      sc.onload = batDau;
-      sc.onerror = function () { setStatus(hubStatus, "Không tải được thư viện quét QR, anh gõ mã NV tay giúp em.", "err"); };
-      document.head.appendChild(sc);
-    }
-  });
+      document.getElementById("bangNhanAo").innerHTML = html;
+      setStatus(nhanAoStatus, ds.length + " yêu cầu đang chờ HUB xác nhận.", "");
+      document.querySelectorAll(".btn-xac-nhan").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var maHUB = hubSelect.value;
+          if (!maHUB) { setStatus(nhanAoStatus, "Chọn HUB ở mục 1 trước khi xác nhận.", "err"); return; }
+          var hub = hubs.filter(function (h) { return h.ma === maHUB; })[0] || {};
+          if (!hoiPinHub(maHUB)) { setStatus(nhanAoStatus, "Chưa nhập mã PIN của HUB.", "err"); return; }
+          if (!window.confirm("Xác nhận yêu cầu " + btn.getAttribute("data-ma") + " tại HUB " + maHUB + "? Tồn kho sẽ bị trừ.")) return;
+          btn.disabled = true;
+          fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "xacNhanNhanAo", pin: pinHubDaNhap, maYeuCau: btn.getAttribute("data-ma"), maHUB: maHUB, tenHUB: hub.ten || "" }) })
+            .then(function (r) { return r.json(); }).then(function (data) {
+              if (!data.ok) throw new Error(data.error || "Xác nhận thất bại");
+              setStatus(nhanAoStatus, "Đã xác nhận " + data.maYeuCau + ", đã trừ " + data.daTru + " áo khỏi tồn kho HUB.", "ok");
+              taiNhanAo();
+            }).catch(function (err) { btn.disabled = false; setStatus(nhanAoStatus, err.message || "Xác nhận thất bại.", "err"); });
+        });
+      });
+    }).catch(function () { setStatus(nhanAoStatus, "Không tải được danh sách.", "err"); });
+  }
+  document.getElementById("btnTaiNhanAo").addEventListener("click", taiNhanAo);
+  taiNhanAo();
 })();
 </script>
 </body>
