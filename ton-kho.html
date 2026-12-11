@@ -104,16 +104,6 @@
     <div class="status" id="statusTong"></div>
   </section>
 
-  <section class="panel">
-    <h2>3. Lịch sử biến động tồn kho gần nhất</h2>
-    <div class="scroll">
-      <table id="bangLichSu">
-        <thead><tr><th>Thời gian</th><th>HUB</th><th>Loại áo</th><th>Size</th><th>Tồn cũ</th><th>Tồn mới</th><th>Chênh lệch</th><th>Lý do</th></tr></thead>
-        <tbody></tbody>
-      </table>
-    </div>
-    <div class="status" id="statusLichSu"></div>
-  </section>
 </div>
 
 <script>
@@ -201,18 +191,6 @@ function taiTong() {
     .catch(function () { setStatus("statusTong", "Không tải được tổng tồn kho.", "err"); });
 }
 
-function taiLichSu() {
-  fetch(API_BASE + "?action=lichSuTonKho")
-    .then(function (r) { return r.json(); })
-    .then(function (data) {
-      var ls = data.lichSu || [];
-      el("bangLichSu").querySelector("tbody").innerHTML = ls.length ? ls.map(function (x) {
-        return "<tr><td>" + esc(x.thoiGian) + "</td><td>" + esc(x.tenHUB || x.maHUB) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.cu + "</td><td>" + x.moi + "</td><td>" + (x.chenh > 0 ? "+" : "") + x.chenh + "</td><td>" + esc(x.lyDo) + "</td></tr>";
-      }).join("") : '<tr><td colspan="8">Chưa có biến động nào.</td></tr>';
-      setStatus("statusLichSu", "");
-    })
-    .catch(function () { setStatus("statusLichSu", "Chưa tải được lịch sử (cần cập nhật máy chủ).", "err"); });
-}
 
 function locHub() {
   var q = el("hubSearch").value.trim().toLowerCase();
@@ -263,7 +241,7 @@ el("btnLuu").addEventListener("click", function () {
         return;
       }
       setStatus("status", "Đã lưu tồn kho HUB " + ma + " (" + data.soDongDoi + " ô thay đổi).", "ok");
-      taiTong(); taiLichSu();
+      taiTong();
     })
     .catch(function () { btn.disabled = false; setStatus("status", "Không lưu được, kiểm tra mạng rồi thử lại.", "err"); });
 });
@@ -274,7 +252,6 @@ fetch(API_BASE + "?action=hubs")
   .then(function (data) { hubs = data.hubs || []; locHub(); })
   .catch(function () { el("hubSelect").innerHTML = '<option value="">Không tải được danh sách HUB</option>'; });
 taiTong();
-taiLichSu();
 </script>
 </body>
 </html>
