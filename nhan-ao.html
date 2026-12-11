@@ -108,8 +108,8 @@
     <div class="row"><div><label for="maNV">Mã nhân viên * (7 chữ số, mã 6 số thêm 0 vào đầu)</label><input id="maNV" type="text" inputmode="numeric" placeholder="Ví dụ: 0123456" maxlength="7"></div></div>
     <div class="row" style="margin-top:10px"><div><label for="hoTenNV">Họ tên nhân viên *</label><input id="hoTenNV" type="text" placeholder="Họ và tên"></div></div>
     <div class="row" style="margin-top:10px">
-      <div><label for="maCuaHang">Mã cửa hàng *</label><input id="maCuaHang" type="text" maxlength="4" placeholder="Tối đa 4 ký tự, gồm chữ và số"></div>
-      <div><label for="chucDanh">Chức danh</label><datalist id="dsChucDanh"><option>Quản Lý Khu vực</option><option>Nhân Viên Bán hàng</option><option>Cửa hàng Trưởng</option><option>Cửa hàng phó</option><option>Nhân viên bán hàng cấp 3</option></datalist><input id="chucDanh" type="text" placeholder="Ví dụ: Quản Lý Khu vực" list="dsChucDanh"></div>
+      <div><label for="hubSearch">Tìm HUB nhận áo (mã hoặc tên) *</label><input id="hubSearch" type="text" placeholder="Ví dụ: 3234"></div><div><label for="hubSelect">Chọn HUB nhận áo *</label><select id="hubSelect"><option value="">Đang tải danh sách HUB…</option></select></div><div><label for="maCuaHang">Mã cửa hàng *</label><input id="maCuaHang" type="text" maxlength="4" placeholder="Tối đa 4 ký tự, gồm chữ và số"></div>
+      <div><label for="chucDanh">Chức danh</label><select id="chucDanh"><option value="">— Chọn chức danh —</option><option>Quản Lý Khu vực</option><option>Nhân Viên Bán hàng</option><option>Cửa hàng Trưởng</option><option>Cửa hàng phó</option><option>Nhân viên bán hàng cấp 3</option></select></div>
     </div>
     <div class="row" style="margin-top:10px">
       <div><label for="ngayVaoLam">Ngày vào làm</label><input id="ngayVaoLam" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy"></div>
@@ -143,6 +143,18 @@
   });
   renderThemeBtn();
 
+
+  var hubs = [];
+  function locHub() {
+    var q = document.getElementById("hubSearch").value.trim().toLowerCase();
+    var sel = document.getElementById("hubSelect");
+    var dangChon = sel.value;
+    var ds = hubs.filter(function (h) { return !q || String(h.ma).toLowerCase().indexOf(q) >= 0 || String(h.ten).toLowerCase().indexOf(q) >= 0; });
+    sel.innerHTML = '<option value="">— Chọn HUB —</option>' + ds.map(function (h) { return '<option value="' + h.ma + '">' + h.ma + ' — ' + h.ten + '</option>'; }).join("");
+    if (dangChon && ds.some(function (h) { return String(h.ma) === dangChon; })) sel.value = dangChon;
+  }
+  document.getElementById("hubSearch").addEventListener("input", locHub);
+  fetch(API + "?action=hubs").then(function (r) { return r.json(); }).then(function (data) { hubs = data.hubs || []; locHub(); }).catch(function () {});
   document.getElementById("ngayVaoLam").addEventListener("input", function () {
     var v = this.value.replace(/\D/g, "").slice(0, 8);
     if (v.length > 4) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4);
@@ -153,6 +165,8 @@
     var maNV = document.getElementById("maNV").value.trim();
     var hoTenNV = document.getElementById("hoTenNV").value.trim();
     var maCuaHang = document.getElementById("maCuaHang").value.trim();
+    var maHUB = document.getElementById("hubSelect").value;
+    if (!maHUB) { status.textContent = "Vui lòng chọn HUB nhận áo."; status.className = "status err"; return; }
     if (!/^\d{6,7}$/.test(maNV)) { status.textContent = "Mã nhân viên gồm 7 chữ số (mã 6 số thì thêm 0 vào đầu)."; status.className = "status err"; return; }
     maNV = maNV.padStart(7, "0");
     document.getElementById("maNV").value = maNV;
@@ -162,7 +176,7 @@
     if (ngayVaoLam && !/^(0[1-9]|[12]\d|3[01])\/(0[1-9]|1[0-2])\/(19|20)\d{2}$/.test(ngayVaoLam)) { status.textContent = "Ngày vào làm nhập đúng định dạng dd/mm/yyyy, ví dụ 01/12/2026."; status.className = "status err"; return; }
     status.textContent = "Đang gửi…"; status.className = "status";
     fetch(API, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({
-      action: "dangKyNhanAo", maNV: maNV, hoTenNV: hoTenNV, maCuaHang: maCuaHang,
+      action: "dangKyNhanAo", maHUB: maHUB, maNV: maNV, hoTenNV: hoTenNV, maCuaHang: maCuaHang,
       chucDanh: document.getElementById("chucDanh").value.trim(),
       ngayVaoLam: ngayVaoLam,
       loaiAo: document.getElementById("loaiAo").value,

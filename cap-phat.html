@@ -213,10 +213,10 @@
     setStatus(nhanAoStatus, "Đang tải danh sách…", "");
     fetch(API + "?action=danhSachNhanAo").then(function (r) { return r.json(); }).then(function (data) {
       var ds = (data.danhSach || []).filter(function (x) { return x.trangThai === "Chờ HUB xác nhận"; });
-      var html = "<tr><th>Mã YC</th><th>Mã NV</th><th>Họ tên</th><th>Cửa hàng</th><th>Chức danh</th><th>Ngày vào làm</th><th>Loại áo</th><th>Size</th><th>SL</th><th></th></tr>";
+      var html = "<tr><th>Mã YC</th><th>HUB nhận</th><th>Mã NV</th><th>Họ tên</th><th>Cửa hàng</th><th>Chức danh</th><th>Ngày vào làm</th><th>Loại áo</th><th>Size</th><th>SL</th><th></th></tr>";
       if (!ds.length) html += '<tr><td colspan="10">Không có yêu cầu nào đang chờ.</td></tr>';
       ds.forEach(function (x) {
-        html += "<tr><td>" + esc(x.maYeuCau) + "</td><td>" + esc(x.maNV) + "</td><td>" + esc(x.hoTenNV) + "</td><td>" + esc(x.maCuaHang) + "</td><td>" + esc(x.chucDanh) + "</td><td>" + esc(x.ngayVaoLam) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.soLuong + '</td><td><button type="button" class="btn-primary btn-xac-nhan" data-ma="' + esc(x.maYeuCau) + '">Xác nhận</button></td></tr>';
+        html += "<tr><td>" + esc(x.maYeuCau) + "</td><td>" + esc(x.maHUB || "") + "</td><td>" + esc(x.maNV) + "</td><td>" + esc(x.hoTenNV) + "</td><td>" + esc(x.maCuaHang) + "</td><td>" + esc(x.chucDanh) + "</td><td>" + esc(x.ngayVaoLam) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.soLuong + '</td><td><button type="button" class="btn-primary btn-xac-nhan" data-ma="' + esc(x.maYeuCau) + '">Xác nhận</button></td></tr>';
       });
       document.getElementById("bangNhanAo").innerHTML = html;
       setStatus(nhanAoStatus, ds.length + " yêu cầu đang chờ HUB xác nhận.", "");
