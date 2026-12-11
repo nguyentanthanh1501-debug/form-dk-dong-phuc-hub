@@ -114,6 +114,8 @@
   .empty { padding: 18px 8px; text-align: center; color: #8a93a3; }
   .debt-strong { font-weight: 800; color: #c8102e; }
   .footnote { color: #5b6472; font-size: 13.5px; margin: 4px 2px 0; }
+  .panel .footnote { margin-top: 8px; }
+  .tim-ton-kho { max-width: 360px; margin-bottom: 10px; }
   .btn-in {
     padding: 3px 12px;
     min-height: 28px;
@@ -289,6 +291,37 @@
     <div class="empty" id="congNoTrong" hidden>Không còn HUB nào nợ — tất cả đơn đã giao/xác nhận.</div>
   </section>
 
+  <section class="panel">
+    <h2><span class="num">3</span>Tồn kho tại HUB</h2>
+    <div class="field tim-ton-kho">
+      <label for="timTonKho">Tìm theo mã HUB / tên HUB</label>
+      <input type="search" id="timTonKho" placeholder="Vd: 2036, Thuận Việt...">
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HUB</th>
+            <th>Tên HUB</th>
+            <th>Loại áo</th>
+            <th class="num">M</th>
+            <th class="num">L</th>
+            <th class="num">XL</th>
+            <th class="num">2XL</th>
+            <th class="num">3XL</th>
+            <th class="num">4XL</th>
+            <th class="num">5XL</th>
+            <th class="num">Tổng</th>
+            <th>Cập nhật lúc</th>
+          </tr>
+        </thead>
+        <tbody id="bangTonKho"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="tonKhoTrong" hidden>Chưa có dữ liệu tồn kho — HUB đăng ký kèm tồn kho thì bảng này tự có.</div>
+    <p class="footnote">Tồn kho do HUB nhập khi đăng ký, là số mới nhất của từng size.</p>
+  </section>
+
   <p class="footnote">Hành chính bấm nút trên trang để đổi trạng thái đơn (cần mã PIN): Chờ duyệt → Đã gửi NCC → Đã giao → Đã xác nhận. Trạng thái cũng sửa được trong Sheet tab DK_HUB (cột Trạng thái). Trang này tự đọc lại mỗi lần mở.</p>
 </div>
 
@@ -303,6 +336,9 @@ var pinHanhChinh = null; // mã PIN Hành chính, chỉ giữ trong bộ nhớ t
 
 var tatCaDong = [];   // mọi dòng đăng ký từ backend
 var tatCaDon = [];    // đã gộp theo maDon
+var tatCaTonKho = []; // tồn kho mới nhất từng HUB/loại áo/size từ backend
+var loiTaiTonKho = false;
+var CAC_SIZE = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
 
 function el(id) { return document.getElementById(id); }
 
@@ -550,6 +586,114 @@ function veBangCongNo() {
   }).join("");
 }
 
+// Gộp tồn kho theo HUB + Loại áo; mỗi size lấy số mới nhất theo capNhatLuc.
+function gopTonKho(cacDong) {
+  var theoKhoa = {};
+  var thuTu = [];
+  cacDong.forEach(function (dong) {
+    var maHUB = String(dong.maHUB || "(không mã)");
+    var loaiAo = String(dong.loaiAo || "—");
+    var khoa = maHUB + "\u0000" + loaiAo;
+    if (!theoKhoa[khoa]) {
+      theoKhoa[khoa] = {
+        maHUB: maHUB,
+        tenHUB: dong.tenHUB || "",
+        loaiAo: loaiAo,
+        theoSize: {},
+        capNhatLuc: ""
+      };
+      thuTu.push(khoa);
+    }
+    var muc = theoKhoa[khoa];
+    if (!muc.tenHUB && dong.tenHUB) muc.tenHUB = dong.tenHUB;
+    var size = String(dong.size || "").trim().toUpperCase();
+    var capNhatLuc = dong.capNhatLuc || "";
+    if (CAC_SIZE.indexOf(size) !== -1) {
+      var cu = muc.theoSize[size];
+      if (!cu || mocThoiGian(capNhatLuc) >= mocThoiGian(cu.capNhatLuc)) {
+        muc.theoSize[size] = { tonKho: dong.tonKho, capNhatLuc: capNhatLuc };
+      }
+    }
+    if (mocThoiGian(capNhatLuc) > mocThoiGian(muc.capNhatLuc)) {
+      muc.capNhatLuc = capNhatLuc;
+    }
+  });
+
+  return thuTu.map(function (khoa) {
+    return theoKhoa[khoa];
+  }).sort(function (a, b) {
+    var soA = Number(a.maHUB), soB = Number(b.maHUB);
+    var cmpHub = (isFinite(soA) && isFinite(soB) && a.maHUB !== "" && b.maHUB !== "")
+      ? soA - soB
+      : String(a.maHUB).localeCompare(String(b.maHUB), "vi");
+    if (cmpHub !== 0) return cmpHub;
+    return String(a.loaiAo).localeCompare(String(b.loaiAo), "vi");
+  });
+}
+
+function veBangTonKho() {
+  var tuKhoa = el("timTonKho").value.trim().toLowerCase();
+  var danhSach = gopTonKho(tatCaTonKho).filter(function (muc) {
+    if (!tuKhoa) return true;
+    return (muc.maHUB + " " + muc.tenHUB).toLowerCase().indexOf(tuKhoa) !== -1;
+  });
+
+  var tbody = el("bangTonKho");
+  if (!danhSach.length) {
+    tbody.innerHTML = "";
+    el("tonKhoTrong").hidden = false;
+    el("tonKhoTrong").textContent = loiTaiTonKho
+      ? "Không tải được dữ liệu tồn kho. Kiểm tra mạng rồi bấm \"Tải lại dữ liệu\"."
+      : (tatCaTonKho.length
+        ? "Không có HUB nào khớp tìm kiếm."
+        : "Chưa có dữ liệu tồn kho — HUB đăng ký kèm tồn kho thì bảng này tự có.");
+    return;
+  }
+  el("tonKhoTrong").hidden = true;
+
+  tbody.innerHTML = danhSach.map(function (muc) {
+    var tong = 0;
+    var cacOSize = CAC_SIZE.map(function (size) {
+      var o = muc.theoSize[size];
+      if (!o || o.tonKho === "" || o.tonKho === null || o.tonKho === undefined) {
+        return '<td class="num">—</td>';
+      }
+      var n = Number(o.tonKho);
+      if (!isFinite(n)) return '<td class="num">—</td>';
+      tong += n;
+      return '<td class="num">' + dinhDangSo(n) + "</td>";
+    }).join("");
+    return "<tr>" +
+      "<td>" + esc(muc.maHUB) + "</td>" +
+      "<td>" + esc(muc.tenHUB || "—") + "</td>" +
+      "<td>" + esc(muc.loaiAo) + "</td>" +
+      cacOSize +
+      '<td class="num"><strong>' + dinhDangSo(tong) + "</strong></td>" +
+      "<td>" + esc(hienThoiGian(muc.capNhatLuc)) + "</td>" +
+      "</tr>";
+  }).join("");
+}
+
+function taiTonKho() {
+  return fetch(API_BASE + "?action=tonkhoAll", { method: "GET" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (!data || data.ok !== true || !Array.isArray(data.tonkho)) {
+        throw new Error("Dữ liệu tồn kho trả về không đúng định dạng");
+      }
+      tatCaTonKho = data.tonkho;
+      loiTaiTonKho = false;
+      veBangTonKho();
+    })
+    .catch(function () {
+      loiTaiTonKho = true;
+      veBangTonKho();
+    });
+}
+
 function datTrangThaiTai(noiDung, laLoi) {
   var p = el("trangThaiTai");
   p.textContent = noiDung;
@@ -704,7 +848,7 @@ function taiDuLieu() {
   btn.disabled = true;
   datTrangThaiTai("Đang tải dữ liệu…", false);
 
-  fetch(API_URL, { method: "GET" })
+  var taiDon = fetch(API_URL, { method: "GET" })
     .then(function (res) {
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
@@ -734,10 +878,11 @@ function taiDuLieu() {
     .catch(function (err) {
       datTrangThaiTai("Không tải được dữ liệu (" + (err && err.message ? err.message : "lỗi mạng") +
         "). Kiểm tra mạng rồi bấm \"Tải lại dữ liệu\".", true);
-    })
-    .then(function () {
-      btn.disabled = false;
     });
+  // Nút "Tải lại dữ liệu" tải lại cả đơn và tồn kho; chỉ mở khóa nút khi cả hai xong.
+  Promise.all([taiDon, taiTonKho()]).then(function () {
+    btn.disabled = false;
+  });
 }
 
 el("btnTaiLai").addEventListener("click", taiDuLieu);
@@ -753,6 +898,7 @@ el("bangDon").addEventListener("click", function (e) {
   if (nut) inDon(nut.getAttribute("data-in-don"));
 });
 el("timKiem").addEventListener("input", veBangDon);
+el("timTonKho").addEventListener("input", veBangTonKho);
 el("locTrangThai").addEventListener("change", veBangDon);
 
 taiDuLieu();
