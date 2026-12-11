@@ -709,7 +709,8 @@ function veBangDon() {
       "<td>" + esc(don.diaChiGiaoHang || "—") + "</td>" +
       '<td><div class="hanh-dong">' + nutHanhDong(don) +
       '<button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button>' +
-      '<button type="button" class="btn-in btn-in-ncc" data-in-ncc="' + esc(don.maDon) + '">In gửi NCC</button></div></td>' +
+      '<button type="button" class="btn-in btn-in-ncc" data-in-ncc="' + esc(don.maDon) + '">In gửi NCC</button>' +
+      '<button type="button" class="btn-in btn-luu-ncc" data-luu-ncc="' + esc(don.maDon) + '">Lưu PDF gửi NCC</button></div></td>' +
       "</tr>";
   }).join("");
 }
@@ -966,6 +967,49 @@ function inDon(maDon, coTonKho) {
   window.print();
 }
 
+// Lưu tờ đơn gửi NCC thành file PDF để gửi nhà cung cấp (không cột tồn kho).
+function luuPdfNCC(maDon, nutBam) {
+  var don = null;
+  for (var i = 0; i < tatCaDon.length; i++) {
+    if (tatCaDon[i].maDon === maDon) { don = tatCaDon[i]; break; }
+  }
+  if (!don) return;
+  if (typeof html2canvas === "undefined" || !window.jspdf) {
+    window.alert("Chưa tải được thư viện tạo PDF, kiểm tra mạng rồi thử lại. Hoặc bấm In gửi NCC rồi chọn Lưu dưới dạng PDF.");
+    return;
+  }
+  var vung = el("vungIn");
+  vung.innerHTML = dungToDon(don, false);
+  vung.style.display = "block";
+  vung.style.position = "fixed";
+  vung.style.left = "-10000px";
+  vung.style.top = "0";
+  vung.style.width = "794px";
+  vung.style.background = "#fff";
+  nutBam.disabled = true;
+  html2canvas(vung.firstElementChild, { scale: 2, backgroundColor: "#ffffff" })
+    .then(function (canvas) {
+      var pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      var rong = 190;
+      var cao = canvas.height * rong / canvas.width;
+      if (cao > 277) { cao = 277; rong = canvas.width * cao / canvas.height; }
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (210 - rong) / 2, 10, rong, cao);
+      pdf.save("Don-" + maDon + "-gui-NCC.pdf");
+    })
+    .catch(function () {
+      window.alert("Không tạo được PDF. Anh bấm In gửi NCC rồi chọn Lưu dưới dạng PDF giúp em.");
+    })
+    .then(function () {
+      nutBam.disabled = false;
+      vung.style.display = "";
+      vung.style.position = "";
+      vung.style.left = "";
+      vung.style.top = "";
+      vung.style.width = "";
+      vung.style.background = "";
+    });
+}
+
 // Hành chính đổi trạng thái đơn: hỏi PIN lần đầu trong phiên, giữ trong bộ nhớ trang.
 function capNhatTrangThai(maDon, trangThaiMoi, nutBam) {
   var lyDoHuy = "";
@@ -1139,6 +1183,8 @@ el("bangDon").addEventListener("click", function (e) {
   }
   var nutSuaDon = e.target.closest("[data-sua-don]");
   if (nutSuaDon) { suaSoLuong(nutSuaDon.getAttribute("data-sua-don")); return; }
+  var nutLuuNCC = e.target.closest("[data-luu-ncc]");
+  if (nutLuuNCC) { luuPdfNCC(nutLuuNCC.getAttribute("data-luu-ncc"), nutLuuNCC); return; }
   var nutNCC = e.target.closest("[data-in-ncc]");
   if (nutNCC) { inDon(nutNCC.getAttribute("data-in-ncc"), false); return; }
   var nut = e.target.closest("[data-in-don]");
@@ -1165,5 +1211,7 @@ capNhatNutTheme();
 
 taiDuLieu();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </body>
 </html>
