@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý tồn kho đồng phục HUB</title>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("ton-kho-theme"); } catch (e) {}
+    if (t !== "dark" && t !== "light") {
+      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    }
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #f6f7f9; color: #1f2430; font-size: 15px; line-height: 1.45; }
+  @media screen and (min-width: 1024px) {
+    body { background-image: linear-gradient(rgba(246,247,249,.64), rgba(246,247,249,.64)), url("bg-dong-phuc-v2.jpg"); background-size: cover; background-position: center; background-attachment: fixed; }
+    html[data-theme="dark"] body { background-image: linear-gradient(rgba(18,21,28,.72), rgba(18,21,28,.72)), url("bg-dong-phuc-v2.jpg"); background-size: cover; background-position: center; background-attachment: fixed; }
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 12px 32px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  h1 { margin: 0; font-size: 22px; color: #c8102e; }
+  .subtitle { color: #5b6472; margin-top: 4px; font-size: 14px; }
+  .panel { background: #fff; border-radius: 12px; padding: 16px; margin-top: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .panel h2 { margin: 0 0 10px; font-size: 17px; color: #0b7a43; }
+  label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 5px; }
+  input[type="text"], select { width: 100%; padding: 8px 10px; border: 1px solid #cfd6df; border-radius: 8px; font-size: 15px; background: #fff; color: #1f2430; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > div { flex: 1 1 260px; }
+  button { padding: 8px 16px; border: 1px solid #cfd6df; border-radius: 8px; background: #fff; color: #1f2430; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 38px; }
+  .btn-primary { background: #0b7a43; border-color: #0b7a43; color: #fff; }
+  .btn-red { background: #c8102e; border-color: #c8102e; color: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { border: 1px solid #dfe4ec; padding: 6px 8px; text-align: center; }
+  th { background: #0b7a43; color: #fff; }
+  td.loai { text-align: left; font-weight: 700; }
+  td input { width: 64px; padding: 5px 6px; border: 1px solid #cfd6df; border-radius: 6px; text-align: center; font-size: 14px; background: #fff; color: #1f2430; }
+  .scroll { overflow-x: auto; }
+  .status { margin-top: 10px; font-size: 14px; color: #5b6472; }
+  .status.err { color: #c8102e; font-weight: 700; }
+  .status.ok { color: #0b7a43; font-weight: 700; }
+  a { color: #0b7a43; font-weight: 700; }
+  html[data-theme="dark"] body { background: #12151c; color: #e8ebf1; }
+  html[data-theme="dark"] header, html[data-theme="dark"] .panel { background: #1c212b; }
+  html[data-theme="dark"] h1 { color: #ff5c73; }
+  html[data-theme="dark"] .subtitle, html[data-theme="dark"] .status { color: #9aa4b5; }
+  html[data-theme="dark"] input[type="text"], html[data-theme="dark"] select, html[data-theme="dark"] td input, html[data-theme="dark"] button { background: #12151c; color: #e8ebf1; border-color: #3a4252; }
+  html[data-theme="dark"] th, html[data-theme="dark"] td { border-color: #3a4252; }
+  html[data-theme="dark"] .btn-primary { background: #0b7a43; color: #fff; }
+  html[data-theme="dark"] .btn-red { background: #c8102e; color: #fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Quản lý tồn kho đồng phục HUB</h1>
+      <div class="subtitle">Phòng Hành chính Miền Nam — cập nhật tồn kho theo HUB, loại áo và size. HUB kiểm tra tồn kho bằng cách nhắn bot Hành chính: <strong>tồn kho &lt;mã HUB&gt;</strong>.</div>
+      <div class="subtitle"><a href="theo-doi.html">← Theo dõi công nợ</a> · <a href="index.html">Form đăng ký đồng phục</a></div>
+    </div>
+    <button type="button" id="btnTheme">Tối</button>
+  </header>
+
+  <section class="panel">
+    <h2>1. Chọn HUB và cập nhật tồn kho</h2>
+    <div class="row">
+      <div>
+        <label for="hubSearch">Tìm HUB theo mã hoặc tên</label>
+        <input type="text" id="hubSearch" placeholder="Ví dụ: 3234 hoặc Mạc Cửu" autocomplete="off">
+      </div>
+      <div>
+        <label for="hubSelect">HUB</label>
+        <select id="hubSelect"><option value="">Đang tải danh sách HUB…</option></select>
+      </div>
+    </div>
+    <div class="scroll" style="margin-top:12px">
+      <table id="bangTonKho">
+        <thead><tr><th style="text-align:left">Loại áo</th><th>M</th><th>L</th><th>XL</th><th>2XL</th><th>3XL</th><th>4XL</th><th>5XL</th><th>Tổng</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <div>
+        <label for="lyDo">Lý do cập nhật (ghi vào lịch sử)</label>
+        <input type="text" id="lyDo" placeholder="Ví dụ: Kiểm kê tháng 12, nhập hàng từ NCC, cấp phát cửa hàng…">
+      </div>
+      <button type="button" class="btn-primary" id="btnLuu">Lưu tồn kho</button>
+    </div>
+    <div class="status" id="status">Chọn HUB để xem tồn kho hiện tại.</div>
+  </section>
+
+  <section class="panel">
+    <h2>2. Tổng tồn kho toàn hệ thống</h2>
+    <div class="scroll">
+      <table id="bangTong">
+        <thead><tr><th style="text-align:left">Loại áo</th><th>M</th><th>L</th><th>XL</th><th>2XL</th><th>3XL</th><th>4XL</th><th>5XL</th><th>Tổng</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="status" id="statusTong"></div>
+  </section>
+
+  <section class="panel">
+    <h2>3. Lịch sử biến động tồn kho gần nhất</h2>
+    <div class="scroll">
+      <table id="bangLichSu">
+        <thead><tr><th>Thời gian</th><th>HUB</th><th>Loại áo</th><th>Size</th><th>Tồn cũ</th><th>Tồn mới</th><th>Chênh lệch</th><th>Lý do</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="status" id="statusLichSu"></div>
+  </section>
+</div>
+
+<script>
+var API_BASE = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
+var SIZES = ["M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+var LOAI_AO = ["Áo WinMart+ Thun Nam", "Áo WinMart+ Thun Nữ", "Áo Winlife Thun Nam", "Áo Winlife Thun Nữ", "Áo Win ON"];
+var hubs = [];
+var pinDaNhap = "";
+
+function el(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function setStatus(id, msg, cls) { var e = el(id); e.textContent = msg; e.className = "status" + (cls ? " " + cls : ""); }
+
+// Sáng / tối
+(function () {
+  var btn = el("btnTheme");
+  function capNhat() { btn.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Sáng" : "Tối"; }
+  btn.addEventListener("click", function () {
+    var moi = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", moi);
+    try { localStorage.setItem("ton-kho-theme", moi); } catch (e) {}
+    capNhat();
+  });
+  capNhat();
+})();
+
+function veBangNhap(tonkhoMap) {
+  var tbody = el("bangTonKho").querySelector("tbody");
+  tbody.innerHTML = LOAI_AO.map(function (loai) {
+    var tong = 0;
+    var o = SIZES.map(function (size) {
+      var v = tonkhoMap[loai + "|" + size];
+      var so = (v === undefined || v === null) ? "" : v;
+      if (so !== "") tong += Number(so) || 0;
+      return '<td><input type="text" inputmode="numeric" data-loai="' + esc(loai) + '" data-size="' + size + '" value="' + esc(so) + '" placeholder="0"></td>';
+    }).join("");
+    return '<tr><td class="loai">' + esc(loai) + "</td>" + o + '<td><strong data-tong="' + esc(loai) + '">' + tong + "</strong></td></tr>";
+  }).join("");
+  tbody.querySelectorAll("input").forEach(function (inp) {
+    inp.addEventListener("input", function () {
+      inp.value = inp.value.replace(/\D/g, "");
+      var loai = inp.getAttribute("data-loai");
+      var tong = 0;
+      tbody.querySelectorAll('input[data-loai="' + loai + '"]').forEach(function (i2) { tong += parseInt(i2.value, 10) || 0; });
+      tbody.querySelector('[data-tong="' + loai + '"]').textContent = tong;
+    });
+  });
+}
+
+function taiTonKhoHub() {
+  var ma = el("hubSelect").value;
+  if (!ma) { veBangNhap({}); return; }
+  setStatus("status", "Đang tải tồn kho HUB " + ma + "…");
+  fetch(API_BASE + "?action=tonkho&hub=" + encodeURIComponent(ma))
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var map = {};
+      (data.tonkho || data.items || []).forEach(function (it) { map[it.loaiAo + "|" + it.size] = it.tonKho; });
+      veBangNhap(map);
+      setStatus("status", "Tồn kho hiện tại của HUB " + ma + ". Sửa số rồi bấm Lưu tồn kho.");
+    })
+    .catch(function () { setStatus("status", "Không tải được tồn kho, kiểm tra mạng rồi thử lại.", "err"); });
+}
+
+function taiTong() {
+  fetch(API_BASE + "?action=tonkhoAll")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var items = data.tonkho || data.items || [];
+      var tongTheo = {};
+      LOAI_AO.forEach(function (loai) { tongTheo[loai] = {}; SIZES.forEach(function (s) { tongTheo[loai][s] = 0; }); });
+      items.forEach(function (it) {
+        if (!tongTheo[it.loaiAo]) { tongTheo[it.loaiAo] = {}; SIZES.forEach(function (s) { tongTheo[it.loaiAo][s] = 0; }); }
+        tongTheo[it.loaiAo][it.size] = (tongTheo[it.loaiAo][it.size] || 0) + (Number(it.tonKho) || 0);
+      });
+      var tongHet = 0;
+      el("bangTong").querySelector("tbody").innerHTML = Object.keys(tongTheo).map(function (loai) {
+        var tong = 0;
+        var o = SIZES.map(function (s) { tong += tongTheo[loai][s] || 0; return "<td>" + (tongTheo[loai][s] || 0) + "</td>"; }).join("");
+        tongHet += tong;
+        return '<tr><td class="loai">' + esc(loai) + "</td>" + o + "<td><strong>" + tong + "</strong></td></tr>";
+      }).join("");
+      setStatus("statusTong", "Tổng tồn kho toàn hệ thống: " + tongHet + " áo.");
+    })
+    .catch(function () { setStatus("statusTong", "Không tải được tổng tồn kho.", "err"); });
+}
+
+function taiLichSu() {
+  fetch(API_BASE + "?action=lichSuTonKho")
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      var ls = data.lichSu || [];
+      el("bangLichSu").querySelector("tbody").innerHTML = ls.length ? ls.map(function (x) {
+        return "<tr><td>" + esc(x.thoiGian) + "</td><td>" + esc(x.tenHUB || x.maHUB) + "</td><td>" + esc(x.loaiAo) + "</td><td>" + esc(x.size) + "</td><td>" + x.cu + "</td><td>" + x.moi + "</td><td>" + (x.chenh > 0 ? "+" : "") + x.chenh + "</td><td>" + esc(x.lyDo) + "</td></tr>";
+      }).join("") : '<tr><td colspan="8">Chưa có biến động nào.</td></tr>';
+      setStatus("statusLichSu", "");
+    })
+    .catch(function () { setStatus("statusLichSu", "Chưa tải được lịch sử (cần cập nhật máy chủ).", "err"); });
+}
+
+function locHub() {
+  var q = el("hubSearch").value.trim().toLowerCase();
+  var sel = el("hubSelect");
+  var dangChon = sel.value;
+  var ds = hubs.filter(function (h) { return !q || String(h.ma).toLowerCase().indexOf(q) >= 0 || String(h.ten).toLowerCase().indexOf(q) >= 0; });
+  sel.innerHTML = '<option value="">— Chọn HUB —</option>' + ds.map(function (h) {
+    return '<option value="' + esc(h.ma) + '">' + esc(h.ma) + " — " + esc(h.ten) + "</option>";
+  }).join("");
+  if (dangChon && ds.some(function (h) { return String(h.ma) === dangChon; })) sel.value = dangChon;
+}
+
+el("hubSearch").addEventListener("input", locHub);
+el("hubSelect").addEventListener("change", taiTonKhoHub);
+
+el("btnLuu").addEventListener("click", function () {
+  var ma = el("hubSelect").value;
+  if (!ma) { setStatus("status", "Chọn HUB trước khi lưu.", "err"); return; }
+  var hub = hubs.find(function (h) { return String(h.ma) === ma; });
+  var items = [];
+  el("bangTonKho").querySelectorAll("tbody input").forEach(function (inp) {
+    if (inp.value.trim() === "") return;
+    items.push({ loaiAo: inp.getAttribute("data-loai"), size: inp.getAttribute("data-size"), tonKho: parseInt(inp.value, 10) || 0 });
+  });
+  if (!items.length) { setStatus("status", "Chưa nhập số tồn kho nào.", "err"); return; }
+  if (!pinDaNhap) {
+    var pin = window.prompt("Nhập mã PIN Hành chính để lưu tồn kho:");
+    if (pin === null) return;
+    pinDaNhap = pin.trim();
+  }
+  var btn = el("btnLuu");
+  btn.disabled = true;
+  setStatus("status", "Đang lưu…");
+  fetch(API_BASE, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "capNhatTonKho", pin: pinDaNhap, maHUB: ma, tenHUB: hub ? hub.ten : "", lyDo: el("lyDo").value.trim(), items: items })
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      btn.disabled = false;
+      if (!data.ok) {
+        if (String(data.error || "").indexOf("PIN") >= 0) pinDaNhap = "";
+        setStatus("status", "Không lưu được: " + (data.error || "lỗi không rõ"), "err");
+        return;
+      }
+      setStatus("status", "Đã lưu tồn kho HUB " + ma + " (" + data.soDongDoi + " ô thay đổi).", "ok");
+      taiTong(); taiLichSu();
+    })
+    .catch(function () { btn.disabled = false; setStatus("status", "Không lưu được, kiểm tra mạng rồi thử lại.", "err"); });
+});
+
+veBangNhap({});
+fetch(API_BASE + "?action=hubs")
+  .then(function (r) { return r.json(); })
+  .then(function (data) { hubs = data.hubs || []; locHub(); })
+  .catch(function () { el("hubSelect").innerHTML = '<option value="">Không tải được danh sách HUB</option>'; });
+taiTong();
+taiLichSu();
+</script>
+</body>
+</html>
