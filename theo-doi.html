@@ -44,7 +44,7 @@
   .card .value { font-size: 26px; font-weight: 800; margin-top: 2px; }
   .card .unit { font-size: 12.5px; color: #8a93a3; font-weight: 600; }
   .card.cho { border-left-color: #e6a817; }
-  .card.giao { border-left-color: #1c6dd9; }
+  .card.ncc { border-left-color: #7c3aed; }
   .card.no { border-left-color: #c8102e; background: #fff5f6; }
   .card.no .value { color: #c8102e; }
   .panel {
@@ -106,6 +106,7 @@
     white-space: nowrap;
   }
   .badge.cho-duyet { background: #fff3cd; color: #8a6100; }
+  .badge.da-gui-ncc { background: #ede9fe; color: #5b21b6; }
   .badge.da-giao { background: #dbeafe; color: #14509e; }
   .badge.da-xac-nhan { background: #d9f2e2; color: #146c2e; }
   .badge.huy { background: #f3d9dd; color: #8a1224; }
@@ -123,43 +124,56 @@
     white-space: nowrap;
   }
   .btn-in:hover { background: #fff5f6; }
+  .hanh-dong { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .btn-hanh-dong {
+    padding: 3px 10px;
+    min-height: 28px;
+    font-size: 13px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .btn-duyet { background: #146c2e; border-color: #146c2e; color: #fff; }
+  .btn-giao { background: #1c6dd9; border-color: #1c6dd9; color: #fff; }
+  .btn-xac-nhan { background: #fff; border-color: #146c2e; color: #146c2e; }
+  .btn-huy { background: #fff; border-color: #c9a0a8; color: #8a1224; }
 
-  /* ===== Tờ đơn đặt hàng (chỉ hiện khi in) ===== */
+  /* ===== Tờ đơn đặt hàng (chỉ hiện khi in) — thu gọn vừa đúng 1 trang A4,
+         kể cả đơn 2 loại áo × 7 size + địa chỉ giao hàng + ghi chú ===== */
   #vungIn { display: none; }
   .to-don {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color: #1f2430;
-    font-size: 14px;
-    line-height: 1.45;
+    font-size: 12.5px;
+    line-height: 1.3;
   }
   .to-don h1 {
     margin: 0;
     text-align: center;
-    font-size: 22px;
+    font-size: 19px;
     font-weight: 800;
     letter-spacing: .02em;
     color: #1f2430;
   }
-  .to-don .phu { margin: 4px 0 0; text-align: center; color: #3c4453; font-size: 14px; }
-  .to-don .duong-ke { border: none; border-top: 2px solid #1f2430; margin: 14px 0 10px; }
-  .to-don .meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
-  .to-don h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 800; letter-spacing: .02em; }
-  .to-don .loai-ao { margin: 0 0 8px; }
-  .to-don table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .to-don th, .to-don td { border: 1px solid #9aa3b2; padding: 7px 10px; }
-  .to-don th { background: #f1f3f6; text-align: center; text-transform: none; letter-spacing: 0; color: #1f2430; font-size: 14px; }
-  .to-don td.nhan { font-weight: 700; width: 180px; background: #f8f9fb; }
+  .to-don .phu { margin: 2px 0 0; text-align: center; color: #3c4453; font-size: 12.5px; }
+  .to-don .duong-ke { border: none; border-top: 2px solid #1f2430; margin: 8px 0 6px; }
+  .to-don .meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .to-don h3 { margin: 10px 0 4px; font-size: 12.5px; font-weight: 800; letter-spacing: .02em; }
+  .to-don .loai-ao { margin: 6px 0 3px; }
+  .to-don table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .to-don th, .to-don td { border: 1px solid #9aa3b2; padding: 3px 6px; }
+  .to-don th { background: #f1f3f6; text-align: center; text-transform: none; letter-spacing: 0; color: #1f2430; font-size: 12.5px; }
+  .to-don td.nhan { font-weight: 700; width: 150px; background: #f8f9fb; }
   .to-don td.can-giua, .to-don th.can-giua { text-align: center; }
   .to-don tr.tong td { font-weight: 800; background: #f8f9fb; }
-  .to-don .ghi-chu { margin-top: 12px; }
-  .to-don .ky-ten { display: flex; gap: 24px; margin-top: 28px; text-align: center; }
+  .to-don .ghi-chu { margin: 6px 0 0; }
+  .to-don .ky-ten { display: flex; gap: 24px; margin-top: 14px; text-align: center; page-break-inside: avoid; }
   .to-don .ky-ten > div { flex: 1; }
-  .to-don .ky-ten .chuc-danh { font-weight: 800; font-size: 13.5px; }
-  .to-don .ky-ten .huong-dan { font-style: italic; color: #3c4453; font-size: 13px; margin-top: 2px; }
-  .to-don .ky-ten .ho-ten { margin-top: 90px; text-align: left; padding-left: 8px; }
+  .to-don .ky-ten .chuc-danh { font-weight: 800; font-size: 12px; }
+  .to-don .ky-ten .huong-dan { font-style: italic; color: #3c4453; font-size: 11.5px; margin-top: 1px; }
+  .to-don .ky-ten .ho-ten { margin-top: 52px; text-align: left; padding-left: 8px; }
 
   @media print {
-    @page { size: A4; margin: 14mm; }
+    @page { size: A4; margin: 12mm; }
     body { background: #fff; }
     .wrap { display: none !important; }
     #vungIn { display: block; }
@@ -197,9 +211,9 @@
       <div class="value" id="cardChoDuyet">–</div>
       <div class="unit">áo</div>
     </div>
-    <div class="card giao">
-      <div class="label">Đã giao</div>
-      <div class="value" id="cardDaGiao">–</div>
+    <div class="card ncc">
+      <div class="label">Đã gửi NCC</div>
+      <div class="value" id="cardDaGuiNCC">–</div>
       <div class="unit">áo</div>
     </div>
     <div class="card no">
@@ -220,6 +234,7 @@
         <select id="locTrangThai">
           <option value="">Tất cả</option>
           <option value="Chờ duyệt">Chờ duyệt</option>
+          <option value="Đã gửi NCC">Đã gửi NCC</option>
           <option value="Đã giao">Đã giao</option>
           <option value="Đã xác nhận">Đã xác nhận</option>
           <option value="Hủy">Hủy</option>
@@ -274,7 +289,7 @@
     <div class="empty" id="congNoTrong" hidden>Không còn HUB nào nợ — tất cả đơn đã giao/xác nhận.</div>
   </section>
 
-  <p class="footnote">Trạng thái đơn sửa trong Sheet tab DK_HUB (cột Trạng thái): Chờ duyệt → Đã giao → Đã xác nhận. Trang này tự đọc lại mỗi lần mở.</p>
+  <p class="footnote">Hành chính bấm nút trên trang để đổi trạng thái đơn (cần mã PIN): Chờ duyệt → Đã gửi NCC → Đã giao → Đã xác nhận. Trạng thái cũng sửa được trong Sheet tab DK_HUB (cột Trạng thái). Trang này tự đọc lại mỗi lần mở.</p>
 </div>
 
 <div id="vungIn" aria-hidden="true"></div>
@@ -282,7 +297,9 @@
 <script>
 "use strict";
 
-var API_URL = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec?action=orders";
+var API_BASE = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec";
+var API_URL = API_BASE + "?action=orders";
+var pinHanhChinh = null; // mã PIN Hành chính, chỉ giữ trong bộ nhớ trang, không lưu storage
 
 var tatCaDong = [];   // mọi dòng đăng ký từ backend
 var tatCaDon = [];    // đã gộp theo maDon
@@ -336,6 +353,7 @@ function hienThoiGian(s) {
 function lopBadge(trangThai) {
   switch (trangThai) {
     case "Chờ duyệt": return "cho-duyet";
+    case "Đã gửi NCC": return "da-gui-ncc";
     case "Đã giao": return "da-giao";
     case "Đã xác nhận": return "da-xac-nhan";
     case "Hủy": return "huy";
@@ -397,7 +415,7 @@ function gopDon(cacDong) {
 
 function capNhatTheTongQuan() {
   var maDonKhongHuy = {};
-  var tongSL = 0, choDuyet = 0, daGiao = 0, daXacNhan = 0;
+  var tongSL = 0, choDuyet = 0, daGuiNCC = 0;
 
   tatCaDong.forEach(function (dong) {
     var sl = soLuong(dong);
@@ -406,18 +424,37 @@ function capNhatTheTongQuan() {
     maDonKhongHuy[String(dong.maDon || "")] = true;
     tongSL += sl;
     if (tt === "Chờ duyệt") choDuyet += sl;
-    else if (tt === "Đã giao") daGiao += sl;
-    else if (tt === "Đã xác nhận") daXacNhan += sl;
+    else if (tt === "Đã gửi NCC") daGuiNCC += sl;
+    // "Đã giao" / "Đã xác nhận" là đã giao xong, không còn nợ.
   });
 
-  var conNo = tongSL - daGiao - daXacNhan;
-  if (conNo < 0) conNo = 0;
+  var conNo = choDuyet + daGuiNCC; // còn nợ = chưa giao: Chờ duyệt + Đã gửi NCC
 
   el("cardTongDon").textContent = dinhDangSo(Object.keys(maDonKhongHuy).length);
   el("cardTongSL").textContent = dinhDangSo(tongSL);
   el("cardChoDuyet").textContent = dinhDangSo(choDuyet);
-  el("cardDaGiao").textContent = dinhDangSo(daGiao);
+  el("cardDaGuiNCC").textContent = dinhDangSo(daGuiNCC);
   el("cardConNo").textContent = dinhDangSo(conNo);
+}
+
+// Nút đổi trạng thái cho Hành chính theo trạng thái hiện tại của đơn.
+function nutHanhDong(don) {
+  var tt = don.cacTrangThai.length === 1 ? don.cacTrangThai[0] : don.trangThai;
+  var ma = esc(don.maDon);
+  function nut(lop, trangThaiMoi, nhan) {
+    return '<button type="button" class="btn-hanh-dong ' + lop + '" data-ma-don="' + ma +
+      '" data-trang-thai-moi="' + esc(trangThaiMoi) + '">' + nhan + "</button>";
+  }
+  if (tt === "Chờ duyệt") {
+    return nut("btn-duyet", "Đã gửi NCC", "Duyệt &amp; gửi NCC") + nut("btn-huy", "Hủy", "Hủy");
+  }
+  if (tt === "Đã gửi NCC") {
+    return nut("btn-giao", "Đã giao", "Đã giao") + nut("btn-huy", "Hủy", "Hủy");
+  }
+  if (tt === "Đã giao") {
+    return nut("btn-xac-nhan", "Đã xác nhận", "Đã xác nhận");
+  }
+  return ""; // Đã xác nhận / Hủy / trạng thái khác: không có nút đổi trạng thái
 }
 
 function veBangDon() {
@@ -464,7 +501,8 @@ function veBangDon() {
       "<td>" + badges + "</td>" +
       "<td>" + esc(don.ghiChu || "") + "</td>" +
       "<td>" + esc(don.diaChiGiaoHang || "—") + "</td>" +
-      '<td><button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button></td>' +
+      '<td><div class="hanh-dong">' + nutHanhDong(don) +
+      '<button type="button" class="btn-in" data-in-don="' + esc(don.maDon) + '">In</button></div></td>' +
       "</tr>";
   }).join("");
 }
@@ -476,18 +514,17 @@ function veBangCongNo() {
     if (tt === "Hủy") return;
     var ma = String(dong.maHUB || "(không mã)");
     if (!theoHub[ma]) {
-      theoHub[ma] = { maHUB: ma, tenHUB: dong.tenHUB || "", tong: 0, daGiaoXacNhan: 0 };
+      theoHub[ma] = { maHUB: ma, tenHUB: dong.tenHUB || "", tong: 0, daGiaoXacNhan: 0, conNo: 0 };
     }
     var hub = theoHub[ma];
     if (!hub.tenHUB && dong.tenHUB) hub.tenHUB = dong.tenHUB;
     hub.tong += soLuong(dong);
     if (tt === "Đã giao" || tt === "Đã xác nhận") hub.daGiaoXacNhan += soLuong(dong);
+    else if (tt === "Chờ duyệt" || tt === "Đã gửi NCC") hub.conNo += soLuong(dong);
   });
 
   var danhSach = Object.keys(theoHub).map(function (ma) {
-    var hub = theoHub[ma];
-    hub.conNo = hub.tong - hub.daGiaoXacNhan;
-    return hub;
+    return theoHub[ma];
   }).filter(function (hub) {
     return hub.conNo > 0;
   }).sort(function (a, b) {
@@ -611,6 +648,57 @@ function inDon(maDon) {
   window.print();
 }
 
+// Hành chính đổi trạng thái đơn: hỏi PIN lần đầu trong phiên, giữ trong bộ nhớ trang.
+function capNhatTrangThai(maDon, trangThaiMoi, nutBam) {
+  if (trangThaiMoi === "Hủy" &&
+      !window.confirm("Hủy đơn " + maDon + "? Đơn hủy sẽ không tính vào công nợ.")) {
+    return;
+  }
+  if (pinHanhChinh === null) {
+    var pin = window.prompt("Nhập mã PIN Hành chính để đổi trạng thái đơn:");
+    if (pin === null) return; // bấm Hủy ở hộp nhập PIN
+    pin = String(pin).trim();
+    if (!pin) { window.alert("Chưa nhập mã PIN."); return; }
+    pinHanhChinh = pin;
+  }
+
+  // Khóa các nút hành động của đơn này trong lúc chờ phản hồi, tránh bấm đúp.
+  var hang = nutBam.closest ? nutBam.closest("tr") : null;
+  var cacNut = hang ? hang.querySelectorAll(".btn-hanh-dong") : [nutBam];
+  cacNut.forEach(function (n) { n.disabled = true; });
+  function moKhoa() { cacNut.forEach(function (n) { n.disabled = false; }); }
+
+  fetch(API_BASE, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({
+      action: "capNhatTrangThai",
+      maDon: maDon,
+      trangThaiMoi: trangThaiMoi,
+      pin: pinHanhChinh
+    })
+  })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (data && data.ok === true) {
+        taiDuLieu(); // tải lại để hiện trạng thái mới
+        return;
+      }
+      var loi = data && data.error ? String(data.error) : "Backend không xác nhận được thay đổi.";
+      if (/pin/i.test(loi)) pinHanhChinh = null; // sai PIN: xóa PIN đã nhớ, lần sau hỏi lại
+      moKhoa();
+      window.alert("Không đổi được trạng thái đơn " + maDon + ": " + loi);
+    })
+    .catch(function (err) {
+      moKhoa();
+      window.alert("Không đổi được trạng thái đơn " + maDon + " (" +
+        (err && err.message ? err.message : "lỗi mạng") + "). Kiểm tra mạng rồi thử lại.");
+    });
+}
+
 function taiDuLieu() {
   var btn = el("btnTaiLai");
   btn.disabled = true;
@@ -654,7 +742,14 @@ function taiDuLieu() {
 
 el("btnTaiLai").addEventListener("click", taiDuLieu);
 el("bangDon").addEventListener("click", function (e) {
-  var nut = e.target.closest ? e.target.closest("[data-in-don]") : null;
+  if (!e.target.closest) return;
+  var nutDoi = e.target.closest("[data-trang-thai-moi]");
+  if (nutDoi) {
+    capNhatTrangThai(nutDoi.getAttribute("data-ma-don"),
+      nutDoi.getAttribute("data-trang-thai-moi"), nutDoi);
+    return;
+  }
+  var nut = e.target.closest("[data-in-don]");
   if (nut) inDon(nut.getAttribute("data-in-don"));
 });
 el("timKiem").addEventListener("input", veBangDon);

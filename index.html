@@ -91,6 +91,7 @@
       .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; }
       @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
       .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+      .field-wide { grid-column: 1 / -1; }
       label { font-size: 12px; font-weight: 600; color: var(--ink); }
       label .req { color: var(--danger); }
       input[type="text"], input[type="tel"], select, textarea {
@@ -252,67 +253,89 @@
       .pdf-msg { font-size: 13px; color: var(--ink-soft); }
       .pdf-msg.err { color: var(--danger); }
       .phieu-scroll { overflow: visible; }
+      /* Tờ đơn gọn sẵn theo khổ A4: cả 2 loại áo (2 nhóm × 7 size) + địa chỉ + ghi chú
+         vẫn vừa 1 trang khi in / xuất PDF. Bản in và bản PDF thu thêm một nấc ở dưới. */
       .phieu-paper {
         background: #ffffff; color: #111827;
         border: 1px solid #cbd5e1;
         box-shadow: 0 6px 28px rgba(16, 24, 40, 0.12);
-        padding: 36px 40px 34px;
-        font-size: 14px; line-height: 1.5;
+        padding: 20px 26px 18px;
+        font-size: 13px; line-height: 1.35;
         max-width: 794px; margin: 0 auto;
       }
       .phieu-title {
         margin: 0; text-align: center;
-        font-size: 23px; font-weight: 800; letter-spacing: 0.02em;
+        font-size: 20px; font-weight: 800; letter-spacing: 0.02em;
         text-transform: uppercase; color: #111827; line-height: 1.2;
       }
       .phieu-subtitle {
-        margin: 6px 0 0; text-align: center;
-        font-size: 13.5px; color: #374151;
+        margin: 3px 0 0; text-align: center;
+        font-size: 12.5px; color: #374151;
       }
       .phieu-meta {
-        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px;
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px;
         border-top: 2.5px solid #111827; border-bottom: 1px solid #d1d5db;
-        padding: 10px 0; margin: 18px 0 16px; font-size: 13.5px;
+        padding: 6px 0; margin: 10px 0 8px; font-size: 12.5px;
       }
       .phieu-meta strong { font-variant-numeric: tabular-nums; }
       .phieu-h3 {
-        margin: 16px 0 8px; font-size: 13px; font-weight: 700;
+        margin: 10px 0 4px; font-size: 12.5px; font-weight: 700;
         text-transform: uppercase; letter-spacing: 0.04em; color: #111827;
       }
       .phieu-info { width: 100%; border-collapse: collapse; }
       .phieu-info th, .phieu-info td {
-        border: 1px solid #9ca3af; padding: 7px 10px; text-align: left; vertical-align: top;
+        border: 1px solid #9ca3af; padding: 3px 8px; text-align: left; vertical-align: top;
       }
-      .phieu-info th { width: 160px; background: #f3f4f6; font-weight: 600; }
-      .phieu-loai { margin: 0 0 8px; font-size: 14px; }
+      .phieu-info th { width: 150px; background: #f3f4f6; font-weight: 600; }
+      .phieu-loai { margin: 0 0 4px; font-size: 13px; }
       .phieu-table { width: 100%; border-collapse: collapse; }
       .phieu-table th, .phieu-table td {
-        border: 1px solid #374151; padding: 7px 10px; text-align: center;
+        border: 1px solid #374151; padding: 3px 8px; text-align: center;
       }
       .phieu-table thead th { background: #f3f4f6; font-weight: 700; }
       .phieu-table td.c-size { font-weight: 600; }
       .phieu-table tr.phieu-group td {
-        background: #e5e7eb; font-weight: 700; text-align: left; font-size: 13.5px;
+        background: #e5e7eb; font-weight: 700; text-align: left; font-size: 12.5px;
       }
       .phieu-table tfoot td { font-weight: 700; background: #f9fafb; }
       .phieu-table tfoot td.t-label { text-align: right; }
       .phieu-note-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
       .phieu-sign {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px;
-        margin-top: 30px; text-align: center;
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px 32px;
+        margin-top: 16px; text-align: center;
       }
-      .sign-title { margin: 0; font-weight: 700; font-size: 13.5px; text-transform: uppercase; line-height: 1.35; }
-      .sign-note { margin: 4px 0 0; font-size: 12px; font-style: italic; color: #4b5563; }
-      .sign-space { height: 108px; }
-      .sign-line { margin: 0; font-size: 13px; color: #374151; }
+      .sign-title { margin: 0; font-weight: 700; font-size: 12.5px; text-transform: uppercase; line-height: 1.3; }
+      .sign-note { margin: 2px 0 0; font-size: 11.5px; font-style: italic; color: #4b5563; }
+      .sign-space { height: 56px; }
+      .sign-line { margin: 0; font-size: 12.5px; color: #374151; }
       @media (max-width: 620px) {
-        .phieu-paper { padding: 24px 18px 22px; }
-        .phieu-title { font-size: 19px; }
-        .phieu-info th { width: 118px; }
-        .phieu-sign { gap: 12px 16px; }
-        .sign-space { height: 84px; }
-        .sign-title { font-size: 12.5px; }
+        .phieu-paper { padding: 16px 14px 14px; }
+        .phieu-title { font-size: 18px; }
+        .phieu-info th { width: 112px; }
+        .phieu-sign { gap: 10px 16px; }
+        .sign-space { height: 48px; }
+        .sign-title { font-size: 12px; }
       }
+      /* Bản chụp để xuất PDF: đúng bề ngang vùng in A4 (210 − 2×12mm lề = 186mm ≈ 703px),
+         chữ/padding như bản in — chụp ở khổ này thì PDF không bị co nhỏ trên điện thoại. */
+      .phieu-paper.pdf-capture {
+        width: 703px; max-width: none; padding: 0;
+        border: none; box-shadow: none;
+        font-size: 12.5px; line-height: 1.35;
+      }
+      .phieu-paper.pdf-capture .phieu-title { font-size: 19px; }
+      .phieu-paper.pdf-capture .phieu-subtitle { font-size: 12px; }
+      .phieu-paper.pdf-capture .phieu-meta { margin: 8px 0 6px; padding: 5px 0; }
+      .phieu-paper.pdf-capture .phieu-h3 { margin: 8px 0 3px; }
+      .phieu-paper.pdf-capture .phieu-info th,
+      .phieu-paper.pdf-capture .phieu-info td,
+      .phieu-paper.pdf-capture .phieu-table th,
+      .phieu-paper.pdf-capture .phieu-table td { padding: 3px 7px; }
+      .phieu-paper.pdf-capture .phieu-loai { margin-bottom: 3px; font-size: 12.5px; }
+      .phieu-paper.pdf-capture .phieu-sign { margin-top: 12px; }
+      .phieu-paper.pdf-capture .sign-title { font-size: 12px; }
+      .phieu-paper.pdf-capture .sign-space { height: 48px; }
+      .phieu-paper.pdf-capture .sign-line { font-size: 12px; }
 
       .submit {
         display: block; width: 100%; max-width: 420px; margin: 0 auto;
@@ -324,7 +347,8 @@
       .submit:disabled { opacity: 0.6; cursor: default; }
       button { min-height: 34px; }
 
-      /* In đơn đặt hàng: chỉ hiện tờ đơn, khổ A4 gọn 1 trang */
+      /* In đơn đặt hàng: chỉ hiện tờ đơn, vừa đúng 1 trang A4 (lề 12mm) kể cả
+         2 loại áo × 7 size + địa chỉ giao hàng + ghi chú. */
       @page { size: A4; margin: 12mm; }
       @media print {
         body { background: #ffffff; padding: 0; }
@@ -333,15 +357,20 @@
         .phieu-section { margin: 0; }
         .phieu-paper {
           border: none; box-shadow: none; max-width: none; width: 100%;
-          padding: 0; font-size: 13.5px;
+          padding: 0; font-size: 12.5px; line-height: 1.35;
           -webkit-print-color-adjust: exact; print-color-adjust: exact;
         }
-        .phieu-title { font-size: 21px; }
-        .phieu-meta { margin: 14px 0 12px; padding: 8px 0; }
-        .phieu-h3 { margin: 12px 0 6px; }
-        .phieu-info th, .phieu-info td, .phieu-table th, .phieu-table td { padding: 5px 8px; }
-        .phieu-sign { margin-top: 22px; }
-        .sign-space { height: 72px; }
+        .phieu-title { font-size: 19px; }
+        .phieu-subtitle { font-size: 12px; }
+        .phieu-meta { margin: 8px 0 6px; padding: 5px 0; }
+        .phieu-h3 { margin: 8px 0 3px; }
+        .phieu-info th, .phieu-info td, .phieu-table th, .phieu-table td { padding: 3px 7px; }
+        .phieu-loai { margin-bottom: 3px; font-size: 12.5px; }
+        .phieu-paper tr, .phieu-sign { break-inside: avoid; }
+        .phieu-sign { margin-top: 12px; }
+        .sign-title { font-size: 12px; }
+        .sign-space { height: 48px; }
+        .sign-line { font-size: 12px; }
       }
     </style>
   </head>
@@ -383,6 +412,7 @@
                 <tr><th scope="row">Tên HUB</th><td id="phieuTenHub">—</td></tr>
                 <tr><th scope="row">Người liên hệ</th><td id="phieuNguoiLienHe">—</td></tr>
                 <tr><th scope="row">SĐT liên hệ</th><td id="phieuSdt">—</td></tr>
+                <tr><th scope="row">Địa chỉ giao hàng</th><td id="phieuDiaChiGiaoHang">—</td></tr>
               </tbody>
             </table>
 
@@ -451,6 +481,10 @@
             <div class="field">
               <label for="sdt">SĐT liên hệ <span class="req">*</span></label>
               <input id="sdt" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10 chữ số, bắt đầu bằng 0" />
+            </div>
+            <div class="field field-wide">
+              <label for="diaChiGiaoHang">Địa chỉ giao hàng <span class="req">*</span></label>
+              <input id="diaChiGiaoHang" type="text" autocomplete="street-address" placeholder="Địa chỉ nhận đồng phục — tự điền khi chọn HUB, sửa lại cho đúng" />
             </div>
           </div>
         </section>
@@ -529,7 +563,8 @@
       var FALLBACK_HUBS = [{"ma": "2036", "ten": "HUB WIN HCM Thuận Việt"}, {"ma": "2052", "ten": "HUB WIN HCM 300B Ng Trọng Tuyển"}, {"ma": "2089", "ten": "HUB WIN DNG 114 Quang Trung"}, {"ma": "2107", "ten": "HUB WIN HCM 476 Phan Xích Long"}, {"ma": "2638", "ten": "HUB WM+ HCM 162 Linh Đông"}, {"ma": "2A03", "ten": "HUB WM+ QNM 486 Hùng Vương, Duy Xuyên"}, {"ma": "2A35", "ten": "HUB WM+ KHA 15 Hà Huy Tập"}, {"ma": "2A77", "ten": "HUB WM+ HCM 122 - 124 Ni Sư Huỳnh Liên"}, {"ma": "2A96", "ten": "HUB WM+ GLI 435 Nguyễn Huệ"}, {"ma": "2AB3", "ten": "HUB WM+ QNI 482 Nguyễn Nghiêm"}, {"ma": "2AB8", "ten": "HUB WM+ BDH 512 Quang Trung"}, {"ma": "2ABS", "ten": "HUB WM+ BDH 206 Trần Phú"}, {"ma": "2AC1", "ten": "HUB WM+ QTI 352 Trần Hưng Đạo"}, {"ma": "2AD2", "ten": "HUB WM+ BDH 238 -240 Nguyễn Chí Thanh"}, {"ma": "2AG2", "ten": "HUB WM+ KGG Lô A7.08-A7.09 Đường số 27"}, {"ma": "2AH6", "ten": "HUB WM+ BTN 88 Thống Nhất"}, {"ma": "2AN5", "ten": "HUB WM+ PYN 389 Nguyễn Văn Linh"}, {"ma": "2AR9", "ten": "HUB WM+ HCM A1-0.06 Golden River"}, {"ma": "2AX4", "ten": "HUB WM+ TTH 983 Nguyễn Tất Thành"}, {"ma": "3006", "ten": "HUB WM+ DNG 488 Tôn Đức Thắng"}, {"ma": "3173", "ten": "HUB WIN HCM 192/72/74/76 Nguyễn Oanh"}, {"ma": "3223", "ten": "HUB WM+ HCM 596/2 Tô Ký"}, {"ma": "3234", "ten": "HUB WM+ KHA 124B Chung cư CT1"}, {"ma": "3294", "ten": "HUB WM+ HCM C3/5 Ấp 3"}, {"ma": "3339", "ten": "HUB WM+ HCM 6 Trần Thị Nghỉ"}, {"ma": "3445", "ten": "HUB WIN HCM 41 Đường 59"}, {"ma": "3469", "ten": "HUB WM+ HCM 109 Đường 39"}, {"ma": "3481", "ten": "HUB WM+ DNG 121 Cù Chính Lan"}, {"ma": "3514", "ten": "HUB WIN DNG 131-133 Lý Thái Tông"}, {"ma": "3592", "ten": "HUB WIN DNI 2/11 Khu Phố 4"}, {"ma": "3695", "ten": "HUB WIN VTU 11-11A Lê Văn Lộc"}, {"ma": "3726", "ten": "HUB WM+ HCM 8/2B Trần Văn Mười"}, {"ma": "3733", "ten": "HUB WIN DNG 148 Dương Vân Nga"}, {"ma": "3773", "ten": "HUB WIN DNG Số 88 - 90 Huyền Trân Công Chúa"}, {"ma": "3810", "ten": "HUB WM+ DNI 36-38 A13 Nguyễn Văn Tiên"}, {"ma": "3847", "ten": "HUB WM+ BDG Thửa 448- 449 Thuận Giao"}, {"ma": "3902", "ten": "HUB WM+ CTO Thửa 12 Yên Hoà"}, {"ma": "3947", "ten": "HUB WIN VTU 09 Nguyễn Hữu Cảnh"}, {"ma": "3977", "ten": "HUB WM+ HCM 413/39 Lê Văn Quới"}, {"ma": "3983", "ten": "HUB WIN HCM 2672A Đường Phạm Thế Hiển"}, {"ma": "4181", "ten": "HUB WM+ BDG CC Hiệp Thành 3"}, {"ma": "4182", "ten": "HUB WIN BDG 06 Đoàn Thị Kìa"}, {"ma": "4202", "ten": "HUB WM+ HCM 28 Trần Tử Bình"}, {"ma": "4293", "ten": "HUB WM+ HCM 270 Man Thiện"}, {"ma": "4313", "ten": "HUB WM+ HCM A01-05, T1, CC Golden Star"}, {"ma": "4316", "ten": "HUB WM+ DNG 9 Lý Nhật Quang"}, {"ma": "4372", "ten": "HUB WM+ HCM CC 4S Riverside"}, {"ma": "4390", "ten": "HUB WIN HCM CC Happy City"}, {"ma": "4435", "ten": "HUB WM+ HCM 219 Tây Thạnh"}, {"ma": "4549", "ten": "HUB WM+ AGG 268/4 và 268/5 Hùng Vương"}, {"ma": "4578", "ten": "HUB WM+ HCM 145A Lê Đình Cẩn"}, {"ma": "4593", "ten": "HUB WM+ TGG 915B Trần Hưng Đạo"}, {"ma": "4733", "ten": "HUB WM+ DTP 106-108 Tôn Đức Thắng"}, {"ma": "4784", "ten": "HUB WM+ VLG 68 đường 2 tháng 9"}, {"ma": "4788", "ten": "HUB WM+ STG 80 Tôn Đức Thắng"}, {"ma": "4837", "ten": "HUB WM+ DNG 19 - 21 Nguyễn Phước Lan"}, {"ma": "4860", "ten": "HUB WM+ LAN 10-11-12 Trương Định"}, {"ma": "4879", "ten": "HUB WM+ TTH 97 Trần Phú"}, {"ma": "4915", "ten": "HUB WIN HCM 001 SAV4, CC Avenue"}, {"ma": "4937", "ten": "HUB WIN HCM Jamila Khang Điền"}, {"ma": "4938", "ten": "HUB WM+ BTN 213 Nguyễn Hội"}, {"ma": "4947", "ten": "HUB WM+ GLI 27-29 Nguyễn Văn Trỗi"}, {"ma": "5005", "ten": "HUB WIN HCM 09 Phạm Vấn"}, {"ma": "5035", "ten": "HUB WM+ QTI 150 Nguyễn Du"}, {"ma": "5043", "ten": "HUB WIN HCM 81 đường số 2"}, {"ma": "5046", "ten": "HUB WM+ CMU 418 Trần Văn Thời"}, {"ma": "5087", "ten": "HUB WM+ QNI 776 Quang Trung"}, {"ma": "5103", "ten": "HUB WM+ LAN 218/2 Ấp Xóm Cống"}, {"ma": "5105", "ten": "HUB WM+ LDG 105 Ngô Quyền"}, {"ma": "5106", "ten": "HUB WM+ BTE 298F Khu phố 2"}, {"ma": "5140", "ten": "HUB WIN DNI 175-177 đường N16"}, {"ma": "5194", "ten": "HUB WM+ BDG 10/9 Võ Thị Sáu, KP Tây A"}, {"ma": "5232", "ten": "HUB WM+ CTO 303 Nguyễn Văn Linh"}, {"ma": "5243", "ten": "HUB WM+ TVH 214 Lê Lợi"}, {"ma": "5358", "ten": "HUB WM+ NTN 9B Nguyễn Văn Cừ"}, {"ma": "5424", "ten": "HUB WM+ DLK 168-170 Hà Huy Tập"}, {"ma": "5499", "ten": "HUB WIN HCM 31A-33A Gò Dầu"}, {"ma": "5532", "ten": "HUB WIN HCM 50-52 đường 50A"}, {"ma": "5624", "ten": "HUB WM+ QNM 99 Điện Biên Phủ, Hội An"}, {"ma": "5769", "ten": "HUB WM+ DNG Lô 160A ĐT 605, Xã Hòa Châu"}, {"ma": "5860", "ten": "HUB WM+ QNM 274 Trần Nhân Tông, Điện Bàn"}, {"ma": "5971", "ten": "HUB WM+ BDG 52/13, đường Vĩnh Phú 41"}, {"ma": "6008", "ten": "HUB WM+ HCM 125A Dương Thị Mười"}, {"ma": "6065", "ten": "HUB WIN HCM 06 tháp A, trệt, 132 Bến Vân Đồn"}, {"ma": "6107", "ten": "HUB WM+ QNM 97 Phan Châu Trinh, TP Tam Kỳ"}, {"ma": "6190", "ten": "HUB WM+ HCM 108 Tùng Thiện Vương"}, {"ma": "6192", "ten": "HUB WM+ TGG 6A Nguyễn Huệ"}, {"ma": "6211", "ten": "HUB WM+DNI 258 Hoàng Diệu"}, {"ma": "6254", "ten": "HUB WIN HCM 0.01-0.02, CC Imperial Place"}, {"ma": "6256", "ten": "HUB WIN HCM 24-26 Tân Cảng"}, {"ma": "6268", "ten": "HUB WIN DNG Lô B2 -11 Khu Số 4 Mở Rộng"}, {"ma": "6317", "ten": "HUB WM+ VTU 639 Võ Thị Sáu"}, {"ma": "6319", "ten": "HUB WM+ HCM 60/14 Lâm Văn Bền"}, {"ma": "6474", "ten": "HUB WM+ DNI 291 Lý Thái Tổ"}, {"ma": "6518", "ten": "HUB WIN HCM HR2SH21 -HR2SH22, CC Eco Gr"}, {"ma": "6545", "ten": "HUB WM+ HCM 70 Tây Hòa"}, {"ma": "6553", "ten": "HUB WM+ QMN 233 Tiểu La, Thăng Bình"}, {"ma": "6555", "ten": "HUB WM+ QNM 65 Đỗ Đăng Tuyển, Đại Lộc"}, {"ma": "6598", "ten": "HUB WM+ BDH 80 Vũ Bảo, Quy Nhơn"}, {"ma": "6617", "ten": "HUB WM+ BPC 02 Trần Phú"}, {"ma": "6655", "ten": "HUB WM+ AGG 108 Trưng Nữ Vương"}, {"ma": "6656", "ten": "HUB WM+ LDG 06/27 Thôn Phi Nôm"}, {"ma": "6720", "ten": "HUB WM+ KTM 258 Trần Khánh Dư"}, {"ma": "6730", "ten": "HUB WM+ DNI 408 Đường số 4"}, {"ma": "6733", "ten": "HUB WM+ BDH 48 Chương Dương, Quy Nhơn"}, {"ma": "6735", "ten": "HUB WM+ HCM 9A Thoại Ngọc Hầu"}, {"ma": "6796", "ten": "HUB WM+ TNH 06 Hoàng Lê Kha"}, {"ma": "6798", "ten": "HUB WM+ CTO 118 Đường Nguyễn Văn Cừ Nối Dài"}, {"ma": "6832", "ten": "HUB WM+ BLU 361 Võ Thị Sáu"}, {"ma": "6875", "ten": "HUB WIN HCM S7.02-01.04 Vinhomes Grand"}, {"ma": "6944", "ten": "HUB WM+ DLK 45 - 47 Hùng Vương"}, {"ma": "6972", "ten": "HUB WM+ GLI 435 Hùng Vương, Phú Thiện"}];
 
       var hubs = FALLBACK_HUBS.slice();
-      var selectedHub = null;      // {ma, ten} của HUB đang chọn, null nếu chưa khớp
+      var selectedHub = null;      // {ma, ten, diaChi?} của HUB đang chọn, null nếu chưa khớp
+      var diaChiAuto = "";         // địa chỉ vừa điền sẵn từ dữ liệu HUB (để không ghi đè bản HUB tự sửa)
       var tonkhoMap = null;        // {"Loại áo|SIZE": số} của HUB đang chọn, null = chưa có dữ liệu
       var tonkhoLoading = false;
       var warned = false;          // đã bấm gửi lần 1 và thấy cảnh báo hay chưa
@@ -562,6 +597,7 @@
         tenHub: document.getElementById("tenHub"),
         nguoiLienHe: document.getElementById("nguoiLienHe"),
         sdt: document.getElementById("sdt"),
+        diaChiGiaoHang: document.getElementById("diaChiGiaoHang"),
         ghiChu: document.getElementById("ghiChu"),
         dongWrap: document.getElementById("dongWrap"),
         loaiWrap: document.getElementById("loaiWrap"),
@@ -593,6 +629,7 @@
         phieuTenHub: document.getElementById("phieuTenHub"),
         phieuNguoiLienHe: document.getElementById("phieuNguoiLienHe"),
         phieuSdt: document.getElementById("phieuSdt"),
+        phieuDiaChiGiaoHang: document.getElementById("phieuDiaChiGiaoHang"),
         phieuLoaiAo: document.getElementById("phieuLoaiAo"),
         phieuTbody: document.getElementById("phieuTbody"),
         phieuTotal: document.getElementById("phieuTotal"),
@@ -678,6 +715,10 @@
         selectedHub = hub;
         el.maHub.value = hub.ma;
         el.tenHub.value = hub.ten;
+        // Điền sẵn địa chỉ giao hàng nếu dữ liệu HUB có; không có thì để trống cho HUB tự nhập.
+        diaChiAuto = hub.diaChi ? String(hub.diaChi).trim() : "";
+        el.diaChiGiaoHang.value = diaChiAuto;
+        if (diaChiAuto) el.diaChiGiaoHang.classList.remove("invalid");
         el.hubMsg.hidden = true;
         el.maHub.classList.remove("invalid");
         fetchTonkho(hub.ma);
@@ -744,8 +785,9 @@
           if (!it) return;
           var ma = it.ma != null ? it.ma : (it.maHUB != null ? it.maHUB : it.code);
           var ten = it.ten != null ? it.ten : (it.tenHUB != null ? it.tenHUB : it.name);
+          var diaChi = it.diaChi != null ? it.diaChi : (it.diaChiGiaoHang != null ? it.diaChiGiaoHang : it.address);
           if (ma != null && ten != null && String(ma).trim() !== "") {
-            out.push({ ma: String(ma).trim(), ten: String(ten) });
+            out.push({ ma: String(ma).trim(), ten: String(ten), diaChi: diaChi != null ? String(diaChi).trim() : "" });
           }
         });
         return out.length ? out : null;
@@ -757,7 +799,22 @@
           .then(function (r) { return r.json(); })
           .then(function (data) {
             var list = normalizeHubList(data);
-            if (list) hubs = list;
+            if (list) {
+              hubs = list;
+              // HUB đã chọn từ danh sách dự phòng (không có địa chỉ): điền sẵn địa chỉ mới tải,
+              // trừ khi HUB đã tự nhập/sửa địa chỉ.
+              if (selectedHub) {
+                var fresh = findHubByMa(selectedHub.ma);
+                if (fresh) {
+                  selectedHub = fresh;
+                  if (fresh.diaChi && (el.diaChiGiaoHang.value.trim() === "" || el.diaChiGiaoHang.value === diaChiAuto)) {
+                    diaChiAuto = String(fresh.diaChi).trim();
+                    el.diaChiGiaoHang.value = diaChiAuto;
+                    el.diaChiGiaoHang.classList.remove("invalid");
+                  }
+                }
+              }
+            }
           })
           .catch(function () { /* giữ danh sách dự phòng */ });
       }
@@ -1045,6 +1102,11 @@
           setInvalid(el.sdt, true);
         } else setInvalid(el.sdt, false);
 
+        if (el.diaChiGiaoHang.value.trim() === "") {
+          errors.push("Địa chỉ giao hàng");
+          setInvalid(el.diaChiGiaoHang, true);
+        } else setInvalid(el.diaChiGiaoHang, false);
+
         // Bước 1: Dòng áo; Bước 2: Loại áo (chọn ít nhất 1, chọn cả hai được)
         if (!selectedDong) {
           errors.push("Dòng áo (Áo WinMart+ / Áo Winlife / Áo Win ON)");
@@ -1129,6 +1191,9 @@
       el.nguoiLienHe.addEventListener("input", function () {
         if (el.nguoiLienHe.value.trim() !== "") el.nguoiLienHe.classList.remove("invalid");
       });
+      el.diaChiGiaoHang.addEventListener("input", function () {
+        if (el.diaChiGiaoHang.value.trim() !== "") el.diaChiGiaoHang.classList.remove("invalid");
+      });
       el.sdt.addEventListener("input", function () {
         var digits = el.sdt.value.replace(/\D/g, "").slice(0, 10);
         if (digits !== el.sdt.value) el.sdt.value = digits;
@@ -1154,6 +1219,7 @@
         el.phieuTenHub.textContent = payload.tenHUB || "—";
         el.phieuNguoiLienHe.textContent = payload.nguoiLienHe || "—";
         el.phieuSdt.textContent = payload.sdt || "—";
+        el.phieuDiaChiGiaoHang.textContent = payload.diaChiGiaoHang || "—";
         var loaiList = [];
         (payload.items || []).forEach(function (it) {
           if (it.loaiAo && loaiList.indexOf(it.loaiAo) === -1) loaiList.push(it.loaiAo);
@@ -1216,27 +1282,34 @@
         el.btnPdf.textContent = "Đang tạo PDF…";
         el.pdfMsg.textContent = "";
         el.pdfMsg.classList.remove("err");
-        // Chụp phiếu ở độ phân giải cao để chữ nét khi in.
+        // Chụp phiếu ở độ phân giải cao để chữ nét khi in. Bản chụp dùng khổ
+        // vùng in A4 (.pdf-capture) nên trên điện thoại chữ cũng không bị co nhỏ.
         window.html2canvas(el.phieuPaper, {
           scale: 2,
           useCORS: true,
           backgroundColor: "#ffffff",
-          logging: false
+          logging: false,
+          windowWidth: 820,
+          onclone: function (clonedDoc) {
+            var paper = clonedDoc.getElementById("phieuPaper");
+            if (paper) paper.classList.add("pdf-capture");
+          }
         }).then(function (canvas) {
           var imgData = canvas.toDataURL("image/jpeg", 0.98);
           var jsPDFCtor = window.jspdf.jsPDF;
           var pdf = new jsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait" });
+          // Co vừa đúng 1 trang A4 với lề 12mm như bản in, không cắt nội dung:
+          // lấy tỉ lệ nhỏ hơn trong hai chiều, căn giữa ngang, sát lề trên.
           var pageW = 210;
           var pageH = 297;
-          var imgW = pageW;
-          var imgH = canvas.height * imgW / canvas.width;
-          var x = 0;
-          var y = 0;
-          if (imgH > pageH) {
-            imgH = pageH;
-            imgW = canvas.width * imgH / canvas.height;
-            x = (pageW - imgW) / 2;
-          }
+          var margin = 12;
+          var availW = pageW - margin * 2;
+          var availH = pageH - margin * 2;
+          var ratio = Math.min(availW / canvas.width, availH / canvas.height);
+          var imgW = canvas.width * ratio;
+          var imgH = canvas.height * ratio;
+          var x = (pageW - imgW) / 2;
+          var y = margin;
           pdf.addImage(imgData, "JPEG", x, y, imgW, imgH);
           pdf.save("Don-dat-hang-dong-phuc-" + lastMaDon + ".pdf");
           el.btnPdf.disabled = false;
@@ -1278,6 +1351,7 @@
           tenHUB: el.tenHub.value.trim() || (hub ? hub.ten : ""),
           nguoiLienHe: el.nguoiLienHe.value.trim(),
           sdt: el.sdt.value.trim(),
+          diaChiGiaoHang: el.diaChiGiaoHang.value.trim(),
           ghiChu: el.ghiChu.value.trim(),
           items: items
         };
@@ -1351,6 +1425,9 @@
         el.tenHub.value = "";
         el.nguoiLienHe.value = "";
         el.sdt.value = "";
+        el.diaChiGiaoHang.value = "";
+        el.diaChiGiaoHang.classList.remove("invalid");
+        diaChiAuto = "";
         el.ghiChu.value = "";
         selectedDong = "";
         selectedThun = { "Thun Nam": false, "Thun Nữ": false };
