@@ -997,7 +997,8 @@ function luuPdfNCC(maDon, nutBam) {
       var cao = canvas.height * rong / canvas.width;
       if (cao > 277) { cao = 277; rong = canvas.width * cao / canvas.height; }
       pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", (210 - rong) / 2, 10, rong, cao);
-      pdf.save("Don-" + maDon + "-gui-NCC.pdf");
+      var tenFile = String(don.tenHUB || don.maHUB || "HUB").replace(/[\\/:*?"<>|]/g, "-").trim();
+      pdf.save(tenFile + "-" + maDon + ".pdf");
     })
     .catch(function () {
       window.alert("Không tạo được PDF. Anh bấm In gửi NCC rồi chọn Lưu dưới dạng PDF giúp em.");
