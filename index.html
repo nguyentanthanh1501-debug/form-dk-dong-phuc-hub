@@ -131,20 +131,16 @@
       /* Dòng đăng ký */
       .row-head {
         display: grid; gap: 8px; padding: 0 44px 4px 0;
-        grid-template-columns: 1fr 104px;
+        grid-template-columns: 1fr 1fr 104px;
         font-size: 12px; font-weight: 600; color: var(--ink-soft);
       }
       .item-row {
         display: grid; gap: 8px; align-items: start;
-        grid-template-columns: 1fr 104px 36px;
+        grid-template-columns: 1fr 1fr 104px 36px;
         padding: 8px 0; border-top: 1px dashed var(--line);
       }
       .item-row:first-child { border-top: none; padding-top: 0; }
       .item-row .cell label { display: none; }
-      .tonkho {
-        grid-column: 1 / -1; margin: -2px 0 0; font-size: 12.5px; color: var(--ink-soft);
-      }
-      .tonkho b { color: var(--ink); font-variant-numeric: tabular-nums; }
       .btn-del {
         width: 36px; height: 36px; flex: none;
         border: 1px solid var(--line); border-radius: 7px;
@@ -154,9 +150,9 @@
       .btn-del:disabled { opacity: 0.35; cursor: default; }
       @media (max-width: 620px) {
         .row-head { display: none; }
-        .item-row { grid-template-columns: 1fr 1fr 36px; }
+        .item-row { grid-template-columns: 1fr 1fr 1fr 36px; }
         .item-row .cell label { display: block; margin-bottom: 3px; }
-        .item-row .btn-del { grid-row: 1; grid-column: 3; align-self: end; }
+        .item-row .btn-del { grid-row: 1; grid-column: 4; align-self: end; }
         .item-row .cell { display: flex; flex-direction: column; }
         .loai-row { max-width: none; }
       }
@@ -197,6 +193,87 @@
         background: var(--ok); color: #fff; font: inherit; font-weight: 600;
       }
 
+      /* Phiếu xác nhận A4 */
+      .phieu-section { margin-bottom: 12px; }
+      .phieu-actions {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        margin-bottom: 10px;
+      }
+      .btn-pdf {
+        min-height: 42px; padding: 9px 18px;
+        border: none; border-radius: 8px; cursor: pointer;
+        background: var(--accent); color: var(--accent-ink);
+        font: inherit; font-weight: 700; font-size: 14px;
+      }
+      .btn-pdf:disabled { opacity: 0.6; cursor: default; }
+      .btn-again-outline {
+        min-height: 42px; padding: 9px 16px;
+        border: 1px solid var(--line); border-radius: 8px; cursor: pointer;
+        background: var(--card); color: var(--ink);
+        font: inherit; font-weight: 600; font-size: 14px;
+      }
+      .pdf-msg { font-size: 13px; color: var(--ink-soft); }
+      .pdf-msg.err { color: var(--danger); }
+      .phieu-scroll { overflow: visible; }
+      .phieu-paper {
+        background: #ffffff; color: #111827;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 6px 28px rgba(16, 24, 40, 0.12);
+        padding: 36px 40px 34px;
+        font-size: 14px; line-height: 1.5;
+        max-width: 794px; margin: 0 auto;
+      }
+      .phieu-title {
+        margin: 0; text-align: center;
+        font-size: 23px; font-weight: 800; letter-spacing: 0.02em;
+        text-transform: uppercase; color: #111827; line-height: 1.2;
+      }
+      .phieu-subtitle {
+        margin: 6px 0 0; text-align: center;
+        font-size: 13.5px; color: #374151;
+      }
+      .phieu-meta {
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px;
+        border-top: 2.5px solid #111827; border-bottom: 1px solid #d1d5db;
+        padding: 10px 0; margin: 18px 0 16px; font-size: 13.5px;
+      }
+      .phieu-meta strong { font-variant-numeric: tabular-nums; }
+      .phieu-h3 {
+        margin: 16px 0 8px; font-size: 13px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.04em; color: #111827;
+      }
+      .phieu-info { width: 100%; border-collapse: collapse; }
+      .phieu-info th, .phieu-info td {
+        border: 1px solid #9ca3af; padding: 7px 10px; text-align: left; vertical-align: top;
+      }
+      .phieu-info th { width: 160px; background: #f3f4f6; font-weight: 600; }
+      .phieu-loai { margin: 0 0 8px; font-size: 14px; }
+      .phieu-table { width: 100%; border-collapse: collapse; }
+      .phieu-table th, .phieu-table td {
+        border: 1px solid #374151; padding: 7px 10px; text-align: center;
+      }
+      .phieu-table thead th { background: #f3f4f6; font-weight: 700; }
+      .phieu-table td.c-size { font-weight: 600; }
+      .phieu-table tfoot td { font-weight: 700; background: #f9fafb; }
+      .phieu-table tfoot td.t-label { text-align: right; }
+      .phieu-note-text { margin: 0; white-space: pre-wrap; word-break: break-word; }
+      .phieu-sign {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 16px 32px;
+        margin-top: 30px; text-align: center;
+      }
+      .sign-title { margin: 0; font-weight: 700; font-size: 13.5px; text-transform: uppercase; line-height: 1.35; }
+      .sign-note { margin: 4px 0 0; font-size: 12px; font-style: italic; color: #4b5563; }
+      .sign-space { height: 108px; }
+      .sign-line { margin: 0; font-size: 13px; color: #374151; }
+      @media (max-width: 620px) {
+        .phieu-paper { padding: 24px 18px 22px; }
+        .phieu-title { font-size: 19px; }
+        .phieu-info th { width: 118px; }
+        .phieu-sign { gap: 12px 16px; }
+        .sign-space { height: 84px; }
+        .sign-title { font-size: 12.5px; }
+      }
+
       .submit {
         width: 100%; min-height: 46px; padding: 11px 16px;
         border: none; border-radius: 9px; cursor: pointer;
@@ -221,6 +298,75 @@
         <p class="s-code">Mã đơn: <strong id="successMaDon"></strong></p>
         <button id="btnAgain" class="btn-again" type="button">Đăng ký thêm</button>
       </div>
+
+      <section id="phieuSection" class="phieu-section" hidden aria-label="Phiếu đăng ký đồng phục">
+        <div class="phieu-actions">
+          <button id="btnPdf" class="btn-pdf" type="button">Xuất PDF</button>
+          <button id="btnAgain2" class="btn-again-outline" type="button">Đăng ký thêm</button>
+          <span id="pdfMsg" class="pdf-msg" role="status"></span>
+        </div>
+        <div class="phieu-scroll">
+          <div id="phieuPaper" class="phieu-paper">
+            <h2 class="phieu-title">Phiếu đăng ký đồng phục</h2>
+            <p class="phieu-subtitle">HUB đăng ký với Phòng Hành chính Miền Nam</p>
+            <div class="phieu-meta">
+              <span>Mã đơn: <strong id="phieuMaDon">—</strong></span>
+              <span>Ngày đăng ký: <strong id="phieuNgay">—</strong></span>
+            </div>
+
+            <h3 class="phieu-h3">Thông tin HUB</h3>
+            <table class="phieu-info">
+              <tbody>
+                <tr><th scope="row">Mã HUB</th><td id="phieuMaHub">—</td></tr>
+                <tr><th scope="row">Tên HUB</th><td id="phieuTenHub">—</td></tr>
+                <tr><th scope="row">Người liên hệ</th><td id="phieuNguoiLienHe">—</td></tr>
+                <tr><th scope="row">SĐT liên hệ</th><td id="phieuSdt">—</td></tr>
+              </tbody>
+            </table>
+
+            <h3 class="phieu-h3">Chi tiết đăng ký</h3>
+            <p class="phieu-loai">Loại áo: <strong id="phieuLoaiAo">—</strong></p>
+            <table class="phieu-table">
+              <thead>
+                <tr>
+                  <th style="width:13%">STT</th>
+                  <th style="width:27%">Size</th>
+                  <th style="width:28%">Số lượng</th>
+                  <th style="width:32%">Tồn kho tại HUB</th>
+                </tr>
+              </thead>
+              <tbody id="phieuTbody"></tbody>
+              <tfoot>
+                <tr>
+                  <td class="t-label" colspan="2">Tổng số lượng</td>
+                  <td id="phieuTotal">0</td>
+                  <td>—</td>
+                </tr>
+              </tfoot>
+            </table>
+
+            <div id="phieuGhiChuWrap" hidden>
+              <h3 class="phieu-h3">Ghi chú</h3>
+              <p id="phieuGhiChu" class="phieu-note-text"></p>
+            </div>
+
+            <div class="phieu-sign">
+              <div>
+                <p class="sign-title">Đại diện HUB / Cửa hàng xác nhận</p>
+                <p class="sign-note">(Ký và ghi rõ họ tên)</p>
+                <div class="sign-space"></div>
+                <p class="sign-line">Họ tên: ………………………………</p>
+              </div>
+              <div>
+                <p class="sign-title">Phòng Hành chính Miền Nam</p>
+                <p class="sign-note">(Ký và ghi rõ họ tên)</p>
+                <div class="sign-space"></div>
+                <p class="sign-line">Họ tên: ………………………………</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <form id="regForm" novalidate>
         <section class="card">
@@ -254,7 +400,7 @@
             <select id="loaiAo"></select>
           </div>
           <div class="row-head" aria-hidden="true">
-            <span>Size</span><span>Số lượng</span>
+            <span>Size</span><span>Tồn kho tại HUB</span><span>Số lượng đăng ký</span>
           </div>
           <div id="rows"></div>
           <div class="rows-foot">
@@ -276,6 +422,8 @@
       </form>
     </main>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
       "use strict";
 
@@ -296,6 +444,8 @@
       var tonkhoLoading = false;
       var warned = false;          // đã bấm gửi lần 1 và thấy cảnh báo hay chưa
       var sending = false;
+      var lastMaDon = "";
+      var lastPayload = null;
 
       var el = {
         form: document.getElementById("regForm"),
@@ -315,7 +465,23 @@
         banner: document.getElementById("banner"),
         successBox: document.getElementById("successBox"),
         successMaDon: document.getElementById("successMaDon"),
-        btnAgain: document.getElementById("btnAgain")
+        btnAgain: document.getElementById("btnAgain"),
+        phieuSection: document.getElementById("phieuSection"),
+        phieuPaper: document.getElementById("phieuPaper"),
+        btnPdf: document.getElementById("btnPdf"),
+        btnAgain2: document.getElementById("btnAgain2"),
+        pdfMsg: document.getElementById("pdfMsg"),
+        phieuMaDon: document.getElementById("phieuMaDon"),
+        phieuNgay: document.getElementById("phieuNgay"),
+        phieuMaHub: document.getElementById("phieuMaHub"),
+        phieuTenHub: document.getElementById("phieuTenHub"),
+        phieuNguoiLienHe: document.getElementById("phieuNguoiLienHe"),
+        phieuSdt: document.getElementById("phieuSdt"),
+        phieuLoaiAo: document.getElementById("phieuLoaiAo"),
+        phieuTbody: document.getElementById("phieuTbody"),
+        phieuTotal: document.getElementById("phieuTotal"),
+        phieuGhiChuWrap: document.getElementById("phieuGhiChuWrap"),
+        phieuGhiChu: document.getElementById("phieuGhiChu")
       };
 
       // Bỏ dấu tiếng Việt + thường hoá để tìm kiếm không phân biệt hoa thường / dấu.
@@ -525,16 +691,17 @@
         return Object.prototype.hasOwnProperty.call(tonkhoMap, key) ? tonkhoMap[key] : null;
       }
 
+      // Điền sẵn số tồn kho từ máy chủ vào ô nhập (nếu có) để HUB sửa lại cho đúng.
+      // Chỉ ghi đè khi ô đang trống hoặc vẫn giữ đúng số vừa được điền sẵn,
+      // không ghi đè số HUB đã tự sửa.
       function updateRowTonkho(row) {
-        var line = row.querySelector(".tonkho");
+        var inp = row.querySelector(".f-tonkho");
+        if (!inp) return;
         var v = rowTonkhoValue(row);
-        row._tonkho = v;
-        if (v !== null) {
-          line.innerHTML = "Tồn kho tại HUB: <b>" + v + "</b>";
-        } else if (selectedHub && tonkhoLoading) {
-          line.textContent = "Đang tải tồn kho…";
-        } else {
-          line.textContent = "Chưa có dữ liệu tồn kho";
+        var nv = (v === null || v === undefined) ? "" : String(v);
+        if (inp.value === "" || inp.value === row._tonkhoAuto) {
+          inp.value = nv;
+          row._tonkhoAuto = nv;
         }
       }
 
@@ -587,7 +754,7 @@
         if (rowCount() >= MAX_ROWS) return;
         var row = document.createElement("div");
         row.className = "item-row";
-        row._tonkho = null;
+        row._tonkhoAuto = "";
 
         var cellSize = document.createElement("div");
         cellSize.className = "cell size";
@@ -599,10 +766,23 @@
         cellSize.appendChild(labSize);
         cellSize.appendChild(selSize);
 
+        var cellTon = document.createElement("div");
+        cellTon.className = "cell ton";
+        var labTon = document.createElement("label");
+        labTon.textContent = "Tồn kho tại HUB";
+        var inpTon = document.createElement("input");
+        inpTon.type = "text";
+        inpTon.inputMode = "numeric";
+        inpTon.className = "f-tonkho";
+        inpTon.placeholder = "0";
+        inpTon.setAttribute("autocomplete", "off");
+        cellTon.appendChild(labTon);
+        cellTon.appendChild(inpTon);
+
         var cellQty = document.createElement("div");
         cellQty.className = "cell qty";
         var labQty = document.createElement("label");
-        labQty.textContent = "Số lượng";
+        labQty.textContent = "Số lượng đăng ký";
         var inpQty = document.createElement("input");
         inpQty.type = "text";
         inpQty.inputMode = "numeric";
@@ -618,18 +798,19 @@
         btnDel.textContent = "×";
         btnDel.setAttribute("aria-label", "Xóa dòng");
 
-        var line = document.createElement("p");
-        line.className = "tonkho";
-        line.textContent = "Chưa có dữ liệu tồn kho";
-
         row.appendChild(cellSize);
+        row.appendChild(cellTon);
         row.appendChild(cellQty);
         row.appendChild(btnDel);
-        row.appendChild(line);
 
         selSize.addEventListener("change", function () {
           if (selSize.value) selSize.classList.remove("invalid");
           updateRowTonkho(row);
+        });
+        inpTon.addEventListener("input", function () {
+          var digits = inpTon.value.replace(/\D/g, "");
+          if (digits !== inpTon.value) inpTon.value = digits;
+          if (inpTon.value !== "") inpTon.classList.remove("invalid");
         });
         inpQty.addEventListener("input", function () {
           var digits = inpQty.value.replace(/\D/g, "");
@@ -698,10 +879,15 @@
         for (var i = 0; i < rows.length; i++) {
           var r = rows[i];
           var size = r.querySelector(".f-size");
+          var ton = r.querySelector(".f-tonkho");
           var qty = r.querySelector(".f-qty");
           var n = parseInt(qty.value, 10);
+          var tkRaw = ton.value.trim();
+          var tk = parseInt(tkRaw, 10);
           if (!size.value) { errors.push("Dòng " + (i + 1) + ": Size"); setInvalid(size, true); }
           else setInvalid(size, false);
+          if (tkRaw === "" || isNaN(tk) || tk < 0) { errors.push("Dòng " + (i + 1) + ": Tồn kho tại HUB"); setInvalid(ton, true); }
+          else setInvalid(ton, false);
           if (isNaN(n) || n <= 0) { errors.push("Dòng " + (i + 1) + ": Số lượng"); setInvalid(qty, true); }
           else setInvalid(qty, false);
         }
@@ -748,6 +934,107 @@
         if (/^0\d{9}$/.test(el.sdt.value)) el.sdt.classList.remove("invalid");
       });
 
+      /* ---------- Phiếu xác nhận ---------- */
+
+      function formatToday() {
+        var d = new Date();
+        var dd = String(d.getDate()).padStart(2, "0");
+        var mm = String(d.getMonth() + 1).padStart(2, "0");
+        var yyyy = d.getFullYear();
+        return dd + "/" + mm + "/" + yyyy;
+      }
+
+      function buildPhieu(maDon, payload) {
+        lastMaDon = maDon || "";
+        lastPayload = payload;
+        el.phieuMaDon.textContent = maDon || "—";
+        el.phieuNgay.textContent = formatToday();
+        el.phieuMaHub.textContent = payload.maHUB || "—";
+        el.phieuTenHub.textContent = payload.tenHUB || "—";
+        el.phieuNguoiLienHe.textContent = payload.nguoiLienHe || "—";
+        el.phieuSdt.textContent = payload.sdt || "—";
+        var loai = (payload.items && payload.items.length) ? payload.items[0].loaiAo : el.loaiAo.value;
+        el.phieuLoaiAo.textContent = loai || "—";
+        el.phieuTbody.innerHTML = "";
+        var total = 0;
+        (payload.items || []).forEach(function (it, idx) {
+          total += Number(it.soLuong) || 0;
+          var tr = document.createElement("tr");
+          var tdStt = document.createElement("td");
+          tdStt.textContent = idx + 1;
+          var tdSize = document.createElement("td");
+          tdSize.className = "c-size";
+          tdSize.textContent = it.size || "—";
+          var tdQty = document.createElement("td");
+          tdQty.textContent = it.soLuong;
+          var tdTon = document.createElement("td");
+          tdTon.textContent = (it.tonKho === "" || it.tonKho === null || it.tonKho === undefined) ? "—" : it.tonKho;
+          tr.appendChild(tdStt);
+          tr.appendChild(tdSize);
+          tr.appendChild(tdQty);
+          tr.appendChild(tdTon);
+          el.phieuTbody.appendChild(tr);
+        });
+        el.phieuTotal.textContent = total;
+        if (payload.ghiChu) {
+          el.phieuGhiChu.textContent = payload.ghiChu;
+          el.phieuGhiChuWrap.hidden = false;
+        } else {
+          el.phieuGhiChu.textContent = "";
+          el.phieuGhiChuWrap.hidden = true;
+        }
+        el.pdfMsg.textContent = "";
+        el.pdfMsg.classList.remove("err");
+        el.phieuSection.hidden = false;
+      }
+
+      function exportPdf() {
+        if (!lastMaDon) return;
+        if (typeof window.html2canvas !== "function" || !window.jspdf || !window.jspdf.jsPDF) {
+          el.pdfMsg.textContent = "Chưa tải được thư viện PDF, kiểm tra mạng rồi thử lại.";
+          el.pdfMsg.classList.add("err");
+          return;
+        }
+        el.btnPdf.disabled = true;
+        var oldText = el.btnPdf.textContent;
+        el.btnPdf.textContent = "Đang tạo PDF…";
+        el.pdfMsg.textContent = "";
+        el.pdfMsg.classList.remove("err");
+        // Chụp phiếu ở độ phân giải cao để chữ nét khi in.
+        window.html2canvas(el.phieuPaper, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        }).then(function (canvas) {
+          var imgData = canvas.toDataURL("image/jpeg", 0.98);
+          var jsPDFCtor = window.jspdf.jsPDF;
+          var pdf = new jsPDFCtor({ unit: "mm", format: "a4", orientation: "portrait" });
+          var pageW = 210;
+          var pageH = 297;
+          var imgW = pageW;
+          var imgH = canvas.height * imgW / canvas.width;
+          var x = 0;
+          var y = 0;
+          if (imgH > pageH) {
+            imgH = pageH;
+            imgW = canvas.width * imgH / canvas.height;
+            x = (pageW - imgW) / 2;
+          }
+          pdf.addImage(imgData, "JPEG", x, y, imgW, imgH);
+          pdf.save("Phieu-dang-ky-dong-phuc-" + lastMaDon + ".pdf");
+          el.btnPdf.disabled = false;
+          el.btnPdf.textContent = oldText;
+        }).catch(function () {
+          el.btnPdf.disabled = false;
+          el.btnPdf.textContent = oldText;
+          el.pdfMsg.textContent = "Tạo PDF chưa thành công, thử lại giúp.";
+          el.pdfMsg.classList.add("err");
+        });
+      }
+
+      if (el.btnPdf) el.btnPdf.addEventListener("click", exportPdf);
+
       /* ---------- Gửi đăng ký ---------- */
 
       function buildPayload() {
@@ -760,7 +1047,7 @@
             loaiAo: el.loaiAo.value,
             size: r.querySelector(".f-size").value,
             soLuong: parseInt(r.querySelector(".f-qty").value, 10) || 0,
-            tonKho: (r._tonkho === null || r._tonkho === undefined) ? "" : r._tonkho
+            tonKho: (function () { var t = parseInt(r.querySelector(".f-tonkho").value, 10); return isNaN(t) ? "" : t; })()
           });
         }
         return {
@@ -777,10 +1064,11 @@
         sending = true;
         el.btnSubmit.disabled = true;
         el.btnSubmit.textContent = "Đang gửi…";
+        var payload = buildPayload();
         fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify(buildPayload())
+          body: JSON.stringify(payload)
         })
           .then(function (r) { return r.json(); })
           .then(function (data) {
@@ -790,6 +1078,7 @@
               hideBanner();
               el.successMaDon.textContent = data.maDon;
               el.successBox.hidden = false;
+              buildPhieu(data.maDon, payload);
               el.form.hidden = true;
               el.successBox.scrollIntoView({ behavior: "smooth", block: "start" });
             } else {
@@ -827,8 +1116,12 @@
 
       /* ---------- Đăng ký thêm: reset form ---------- */
 
-      el.btnAgain.addEventListener("click", function () {
+      function resetToForm() {
         el.successBox.hidden = true;
+        el.phieuSection.hidden = true;
+        lastMaDon = "";
+        lastPayload = null;
+        if (el.pdfMsg) { el.pdfMsg.textContent = ""; el.pdfMsg.classList.remove("err"); }
         hideBanner();
         el.form.hidden = false;
         el.maHub.value = "";
@@ -847,7 +1140,10 @@
         el.rows.innerHTML = "";
         addRow();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      });
+      }
+
+      el.btnAgain.addEventListener("click", resetToForm);
+      if (el.btnAgain2) el.btnAgain2.addEventListener("click", resetToForm);
 
       /* ---------- Loại áo (chọn 1 lần ở đầu mục 2) ---------- */
 

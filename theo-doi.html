@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Theo dõi công nợ đồng phục HUB</title>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f6f7f9;
+    color: #1f2430;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 16px 12px 32px; }
+  header {
+    background: #fff;
+    border-top: 4px solid #c8102e;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    margin-bottom: 12px;
+  }
+  h1 { margin: 0; font-size: 22px; color: #c8102e; }
+  .subtitle { margin: 4px 0 0; color: #5b6472; font-size: 14px; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    border-left: 4px solid #d7dce3;
+    min-width: 0;
+  }
+  .card .label { font-size: 12.5px; color: #5b6472; font-weight: 600; }
+  .card .value { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .card .unit { font-size: 12.5px; color: #8a93a3; font-weight: 600; }
+  .card.cho { border-left-color: #e6a817; }
+  .card.giao { border-left-color: #1c6dd9; }
+  .card.no { border-left-color: #c8102e; background: #fff5f6; }
+  .card.no .value { color: #c8102e; }
+  .panel {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    margin-bottom: 12px;
+  }
+  .panel h2 { margin: 0 0 10px; font-size: 17px; }
+  .panel h2 .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #c8102e; color: #fff; font-size: 13px; font-weight: 700;
+    margin-right: 6px; vertical-align: 2px;
+  }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.grow { flex: 1 1 220px; }
+  .field label { font-size: 13px; font-weight: 600; color: #3c4453; }
+  input[type="search"], select {
+    padding: 8px 10px;
+    border: 1px solid #cfd6df;
+    border-radius: 8px;
+    font-size: 15px;
+    min-height: 38px;
+    background: #fff;
+    color: inherit;
+    width: 100%;
+  }
+  input[type="search"]:focus, select:focus { outline: 2px solid #f3b7c1; border-color: #c8102e; }
+  button {
+    padding: 8px 16px;
+    min-height: 38px;
+    border: 1px solid #c8102e;
+    border-radius: 8px;
+    background: #c8102e;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .55; cursor: default; }
+  .status-line { margin: 10px 0 0; font-size: 14px; color: #5b6472; }
+  .status-line.error { color: #b00020; font-weight: 600; }
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e7ebf0; vertical-align: top; }
+  th { color: #5b6472; font-size: 12.5px; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .ma-don { font-weight: 700; white-space: nowrap; }
+  .muted { color: #8a93a3; font-size: 13px; }
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.cho-duyet { background: #fff3cd; color: #8a6100; }
+  .badge.da-giao { background: #dbeafe; color: #14509e; }
+  .badge.da-xac-nhan { background: #d9f2e2; color: #146c2e; }
+  .badge.huy { background: #f3d9dd; color: #8a1224; }
+  .badge.khac { background: #e7ebf0; color: #3c4453; }
+  .empty { padding: 18px 8px; text-align: center; color: #8a93a3; }
+  .debt-strong { font-weight: 800; color: #c8102e; }
+  .footnote { color: #5b6472; font-size: 13.5px; margin: 4px 2px 0; }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .card.no { grid-column: span 2; }
+    h1 { font-size: 20px; }
+    .wrap { padding: 10px 8px 24px; }
+    .panel { padding: 12px; }
+    th, td { padding: 7px 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Theo dõi công nợ đồng phục HUB</h1>
+    <p class="subtitle">Phòng Hành chính Miền Nam — đơn HUB đăng ký, số còn nợ là đơn chưa giao</p>
+  </header>
+
+  <section class="cards" aria-label="Tổng quan">
+    <div class="card">
+      <div class="label">Tổng số đơn</div>
+      <div class="value" id="cardTongDon">–</div>
+      <div class="unit">đơn</div>
+    </div>
+    <div class="card">
+      <div class="label">Tổng số lượng đăng ký</div>
+      <div class="value" id="cardTongSL">–</div>
+      <div class="unit">áo</div>
+    </div>
+    <div class="card cho">
+      <div class="label">Chờ duyệt</div>
+      <div class="value" id="cardChoDuyet">–</div>
+      <div class="unit">áo</div>
+    </div>
+    <div class="card giao">
+      <div class="label">Đã giao</div>
+      <div class="value" id="cardDaGiao">–</div>
+      <div class="unit">áo</div>
+    </div>
+    <div class="card no">
+      <div class="label">Còn nợ — chưa giao</div>
+      <div class="value" id="cardConNo">–</div>
+      <div class="unit">áo</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="filters">
+      <div class="field grow">
+        <label for="timKiem">Tìm theo mã HUB / tên HUB / mã đơn</label>
+        <input type="search" id="timKiem" placeholder="Vd: 2036, Thuận Việt, DKHUB-...">
+      </div>
+      <div class="field">
+        <label for="locTrangThai">Trạng thái</label>
+        <select id="locTrangThai">
+          <option value="">Tất cả</option>
+          <option value="Chờ duyệt">Chờ duyệt</option>
+          <option value="Đã giao">Đã giao</option>
+          <option value="Đã xác nhận">Đã xác nhận</option>
+          <option value="Hủy">Hủy</option>
+        </select>
+      </div>
+      <button type="button" id="btnTaiLai">Tải lại dữ liệu</button>
+    </div>
+    <p class="status-line" id="trangThaiTai">Đang tải dữ liệu…</p>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">1</span>Đơn đăng ký</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã đơn</th>
+            <th>Thời gian</th>
+            <th>HUB</th>
+            <th>Người liên hệ</th>
+            <th>Loại áo</th>
+            <th>Chi tiết size</th>
+            <th class="num">Tổng SL</th>
+            <th>Trạng thái</th>
+            <th>Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody id="bangDon"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="donTrong" hidden>Chưa có đơn nào.</div>
+  </section>
+
+  <section class="panel">
+    <h2><span class="num">2</span>Công nợ theo HUB</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã HUB</th>
+            <th>Tên HUB</th>
+            <th class="num">Tổng đăng ký</th>
+            <th class="num">Đã giao/xác nhận</th>
+            <th class="num">Còn nợ (chưa giao)</th>
+          </tr>
+        </thead>
+        <tbody id="bangCongNo"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="congNoTrong" hidden>Không còn HUB nào nợ — tất cả đơn đã giao/xác nhận.</div>
+  </section>
+
+  <p class="footnote">Trạng thái đơn sửa trong Sheet tab DK_HUB (cột Trạng thái): Chờ duyệt → Đã giao → Đã xác nhận. Trang này tự đọc lại mỗi lần mở.</p>
+</div>
+
+<script>
+"use strict";
+
+var API_URL = "https://script.google.com/macros/s/AKfycbzHcWhwrjszil5mvamD5LNIz3wPBKIC71ObbxycdVEznNudAMO_W5ytvgWuWEZDVJbnbA/exec?action=orders";
+
+var tatCaDong = [];   // mọi dòng đăng ký từ backend
+var tatCaDon = [];    // đã gộp theo maDon
+
+function el(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function soLuong(dong) {
+  var n = Number(dong && dong.soLuong);
+  return isFinite(n) ? n : 0;
+}
+
+function dinhDangSo(n) {
+  return Number(n || 0).toLocaleString("vi-VN");
+}
+
+// thoiGian có thể là ISO, "dd/mm/yyyy hh:mm:ss" hoặc chuỗi ngày khác.
+// Trả về timestamp để sắp xếp; không đọc được thì 0.
+function mocThoiGian(s) {
+  if (!s) return 0;
+  var str = String(s).trim();
+  var m = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+  if (m) {
+    var d = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]),
+      Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0));
+    return d.getTime();
+  }
+  var t = Date.parse(str);
+  return isNaN(t) ? 0 : t;
+}
+
+function hienThoiGian(s) {
+  if (!s) return "—";
+  var str = String(s).trim();
+  var t = mocThoiGian(str);
+  if (!t) return str;
+  var d = new Date(t);
+  function hai(n) { return (n < 10 ? "0" : "") + n; }
+  return hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + "/" + d.getFullYear() +
+    " " + hai(d.getHours()) + ":" + hai(d.getMinutes());
+}
+
+function lopBadge(trangThai) {
+  switch (trangThai) {
+    case "Chờ duyệt": return "cho-duyet";
+    case "Đã giao": return "da-giao";
+    case "Đã xác nhận": return "da-xac-nhan";
+    case "Hủy": return "huy";
+    default: return "khac";
+  }
+}
+
+// Gộp các dòng cùng maDon thành 1 đơn.
+function gopDon(cacDong) {
+  var theoMa = {};
+  var thuTu = [];
+  cacDong.forEach(function (dong) {
+    var ma = String(dong.maDon || "(không mã)");
+    if (!theoMa[ma]) {
+      theoMa[ma] = {
+        maDon: ma,
+        thoiGian: dong.thoiGian || "",
+        maHUB: dong.maHUB || "",
+        tenHUB: dong.tenHUB || "",
+        nguoiLienHe: dong.nguoiLienHe || "",
+        sdt: dong.sdt || "",
+        loaiAoSet: {},
+        chiTiet: [],
+        tongSL: 0,
+        trangThaiSet: {},
+        ghiChuSet: {}
+      };
+      thuTu.push(ma);
+    }
+    var don = theoMa[ma];
+    if (dong.loaiAo) don.loaiAoSet[dong.loaiAo] = true;
+    don.chiTiet.push({ size: dong.size || "—", soLuong: soLuong(dong) });
+    don.tongSL += soLuong(dong);
+    if (dong.trangThai) don.trangThaiSet[dong.trangThai] = true;
+    if (dong.ghiChu) don.ghiChuSet[dong.ghiChu] = true;
+    if (mocThoiGian(dong.thoiGian) > mocThoiGian(don.thoiGian)) don.thoiGian = dong.thoiGian;
+  });
+
+  return thuTu.map(function (ma) {
+    var don = theoMa[ma];
+    don.loaiAo = Object.keys(don.loaiAoSet).join(", ");
+    var cacTrangThai = Object.keys(don.trangThaiSet);
+    // Đơn thường có 1 trạng thái chung; nếu các dòng lệch nhau thì hiện tất cả.
+    don.trangThai = cacTrangThai.length ? cacTrangThai.join(" / ") : "Chờ duyệt";
+    don.cacTrangThai = cacTrangThai.length ? cacTrangThai : ["Chờ duyệt"];
+    don.ghiChu = Object.keys(don.ghiChuSet).join("; ");
+    return don;
+  }).sort(function (a, b) {
+    return mocThoiGian(b.thoiGian) - mocThoiGian(a.thoiGian);
+  });
+}
+
+function capNhatTheTongQuan() {
+  var maDonKhongHuy = {};
+  var tongSL = 0, choDuyet = 0, daGiao = 0, daXacNhan = 0;
+
+  tatCaDong.forEach(function (dong) {
+    var sl = soLuong(dong);
+    var tt = dong.trangThai || "Chờ duyệt";
+    if (tt === "Hủy") return; // đơn hủy không tính vào tổng đăng ký
+    maDonKhongHuy[String(dong.maDon || "")] = true;
+    tongSL += sl;
+    if (tt === "Chờ duyệt") choDuyet += sl;
+    else if (tt === "Đã giao") daGiao += sl;
+    else if (tt === "Đã xác nhận") daXacNhan += sl;
+  });
+
+  var conNo = tongSL - daGiao - daXacNhan;
+  if (conNo < 0) conNo = 0;
+
+  el("cardTongDon").textContent = dinhDangSo(Object.keys(maDonKhongHuy).length);
+  el("cardTongSL").textContent = dinhDangSo(tongSL);
+  el("cardChoDuyet").textContent = dinhDangSo(choDuyet);
+  el("cardDaGiao").textContent = dinhDangSo(daGiao);
+  el("cardConNo").textContent = dinhDangSo(conNo);
+}
+
+function veBangDon() {
+  var tuKhoa = el("timKiem").value.trim().toLowerCase();
+  var locTT = el("locTrangThai").value;
+
+  var danhSach = tatCaDon.filter(function (don) {
+    if (locTT && don.cacTrangThai.indexOf(locTT) === -1) return false;
+    if (!tuKhoa) return true;
+    var haystack = (don.maHUB + " " + don.tenHUB + " " + don.maDon).toLowerCase();
+    return haystack.indexOf(tuKhoa) !== -1;
+  });
+
+  var tbody = el("bangDon");
+  if (!danhSach.length) {
+    tbody.innerHTML = "";
+    el("donTrong").hidden = false;
+    el("donTrong").textContent = tatCaDon.length
+      ? "Không có đơn nào khớp bộ lọc."
+      : "Chưa có đơn nào.";
+    return;
+  }
+  el("donTrong").hidden = true;
+
+  tbody.innerHTML = danhSach.map(function (don) {
+    var chiTiet = don.chiTiet.map(function (c) {
+      return esc(c.size) + " × " + dinhDangSo(c.soLuong);
+    }).join(", ");
+    var badges = don.cacTrangThai.map(function (tt) {
+      return '<span class="badge ' + lopBadge(tt) + '">' + esc(tt) + "</span>";
+    }).join(" ");
+    var lienHe = esc(don.nguoiLienHe || "—") +
+      (don.sdt ? '<div class="muted">' + esc(don.sdt) + "</div>" : "");
+    var hub = "<div>" + esc(don.tenHUB || "—") + "</div>" +
+      (don.maHUB ? '<div class="muted">Mã: ' + esc(don.maHUB) + "</div>" : "");
+    return "<tr>" +
+      '<td class="ma-don">' + esc(don.maDon) + "</td>" +
+      "<td>" + esc(hienThoiGian(don.thoiGian)) + "</td>" +
+      "<td>" + hub + "</td>" +
+      "<td>" + lienHe + "</td>" +
+      "<td>" + esc(don.loaiAo || "—") + "</td>" +
+      "<td>" + chiTiet + "</td>" +
+      '<td class="num"><strong>' + dinhDangSo(don.tongSL) + "</strong></td>" +
+      "<td>" + badges + "</td>" +
+      "<td>" + esc(don.ghiChu || "") + "</td>" +
+      "</tr>";
+  }).join("");
+}
+
+function veBangCongNo() {
+  var theoHub = {};
+  tatCaDong.forEach(function (dong) {
+    var tt = dong.trangThai || "Chờ duyệt";
+    if (tt === "Hủy") return;
+    var ma = String(dong.maHUB || "(không mã)");
+    if (!theoHub[ma]) {
+      theoHub[ma] = { maHUB: ma, tenHUB: dong.tenHUB || "", tong: 0, daGiaoXacNhan: 0 };
+    }
+    var hub = theoHub[ma];
+    if (!hub.tenHUB && dong.tenHUB) hub.tenHUB = dong.tenHUB;
+    hub.tong += soLuong(dong);
+    if (tt === "Đã giao" || tt === "Đã xác nhận") hub.daGiaoXacNhan += soLuong(dong);
+  });
+
+  var danhSach = Object.keys(theoHub).map(function (ma) {
+    var hub = theoHub[ma];
+    hub.conNo = hub.tong - hub.daGiaoXacNhan;
+    return hub;
+  }).filter(function (hub) {
+    return hub.conNo > 0;
+  }).sort(function (a, b) {
+    return b.conNo - a.conNo;
+  });
+
+  var tbody = el("bangCongNo");
+  if (!danhSach.length) {
+    tbody.innerHTML = "";
+    el("congNoTrong").hidden = false;
+    return;
+  }
+  el("congNoTrong").hidden = true;
+
+  tbody.innerHTML = danhSach.map(function (hub) {
+    return "<tr>" +
+      "<td>" + esc(hub.maHUB) + "</td>" +
+      "<td>" + esc(hub.tenHUB || "—") + "</td>" +
+      '<td class="num">' + dinhDangSo(hub.tong) + "</td>" +
+      '<td class="num">' + dinhDangSo(hub.daGiaoXacNhan) + "</td>" +
+      '<td class="num debt-strong">' + dinhDangSo(hub.conNo) + "</td>" +
+      "</tr>";
+  }).join("");
+}
+
+function datTrangThaiTai(noiDung, laLoi) {
+  var p = el("trangThaiTai");
+  p.textContent = noiDung;
+  p.className = "status-line" + (laLoi ? " error" : "");
+}
+
+function taiDuLieu() {
+  var btn = el("btnTaiLai");
+  btn.disabled = true;
+  datTrangThaiTai("Đang tải dữ liệu…", false);
+
+  fetch(API_URL, { method: "GET" })
+    .then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then(function (data) {
+      if (!data || data.ok !== true || !Array.isArray(data.orders)) {
+        throw new Error("Dữ liệu trả về không đúng định dạng");
+      }
+      tatCaDong = data.orders;
+      tatCaDon = gopDon(tatCaDong);
+      capNhatTheTongQuan();
+      veBangDon();
+      veBangCongNo();
+      if (!tatCaDong.length) {
+        datTrangThaiTai("Chưa có đơn nào. HUB gửi đăng ký xong, đơn sẽ hiện ở đây.", false);
+      } else {
+        var now = new Date();
+        function hai(n) { return (n < 10 ? "0" : "") + n; }
+        datTrangThaiTai(
+          "Đã tải " + dinhDangSo(tatCaDon.length) + " đơn (" +
+          dinhDangSo(tatCaDong.length) + " dòng) lúc " +
+          hai(now.getHours()) + ":" + hai(now.getMinutes()) + ":" + hai(now.getSeconds()) + ".",
+          false
+        );
+      }
+    })
+    .catch(function (err) {
+      datTrangThaiTai("Không tải được dữ liệu (" + (err && err.message ? err.message : "lỗi mạng") +
+        "). Kiểm tra mạng rồi bấm \"Tải lại dữ liệu\".", true);
+    })
+    .then(function () {
+      btn.disabled = false;
+    });
+}
+
+el("btnTaiLai").addEventListener("click", taiDuLieu);
+el("timKiem").addEventListener("input", veBangDon);
+el("locTrangThai").addEventListener("change", veBangDon);
+
+taiDuLieu();
+</script>
+</body>
+</html>
