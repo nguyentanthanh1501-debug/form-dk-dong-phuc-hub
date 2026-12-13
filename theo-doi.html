@@ -1036,7 +1036,23 @@ function luuPdfNCC(maDon, nutBam) {
     });
 }
 
-// Nội dung email gửi NCC + HUB theo mẫu, điền sẵn dữ liệu đơn để copy dán Outlook.
+// Tiêu đề + người nhận theo email mẫu Nguyễn gửi NCC Minh Thiện (đơn HUB 4915).
+function tieuDeMailNCC(don) {
+  var t = mocThoiGian(don.thoiGian);
+  var d = t ? new Date(t) : new Date();
+  function hai(n) { return (n < 10 ? "0" : "") + n; }
+  var tenHUB = don.tenHUB || "";
+  return "Đơn đặt hàng đồng phục  — " + (don.maHUB || "") + (tenHUB ? " " + tenHUB : "") +
+    " " + hai(d.getMonth() + 1) + "/" + d.getFullYear();
+}
+function nguoiNhanMailNCC(don) {
+  return {
+    to: "Dongphucminhthien@gmail.com",
+    cc: (don.maHUB || "") + "@winmart.masangroup.com"
+  };
+}
+
+// Nội dung email gửi NCC đúng mẫu email Nguyễn đã gửi (HUB 4915), điền dữ liệu từng đơn.
 function noiDungMailNCC(don) {
   var nhom = {};
   var thuTu = [];
@@ -1053,23 +1069,35 @@ function noiDungMailNCC(don) {
     }).join("\n");
     return "Loại áo: " + loai + "\n" + dong + "\n  Tổng số lượng: " + dinhDangSo(tongLoai);
   }).join("\n\n");
-  var tenHUB = don.tenHUB || don.maHUB || "";
-  return "Tiêu đề: Đơn đặt hàng đồng phục " + don.maDon + " — " + tenHUB +
-    " — Phòng Hành chính Miền Nam\n\n" +
-    "Kính gửi Quý Nhà cung cấp và " + tenHUB + ",\n\n" +
-    "Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục " + don.maDon + ", thông tin như sau:\n\n" +
+  var nn = nguoiNhanMailNCC(don);
+  return "Người nhận (To): " + nn.to + "\n" +
+    "Cc: " + nn.cc + "\n" +
+    "Tiêu đề: " + tieuDeMailNCC(don) + "\n\n" +
+    "Kính gửi Nhà cung cấp Minh Thiện\n\n" +
+    "Kính gửi  HUB " + (don.maHUB || "") + "\n\n" +
+    "Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:\n\n" +
     "THÔNG TIN HUB\n" +
     "- Mã HUB: " + (don.maHUB || "—") + "\n" +
-    "- Tên HUB: " + tenHUB + "\n" +
+    "- Tên HUB: " + (don.tenHUB || "—") + "\n" +
     "- Người liên hệ: " + (don.nguoiLienHe || "—") + "\n" +
     "- SĐT liên hệ: " + (don.sdt || "—") + "\n" +
     "- Địa chỉ giao hàng: " + (don.diaChiGiaoHang || "—") + "\n\n" +
     "CHI TIẾT ĐĂNG KÝ\n" + chiTiet + "\n\n" +
     "TỔNG SỐ LƯỢNG ĐĂNG KÝ: " + dinhDangSo(don.tongSL) + " áo\n\n" +
     "Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.\n\n" +
-    "Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và số lượng theo đơn, ký nhận trên phiếu giao hàng của nhà cung cấp và báo lại Phòng Hành chính nếu có sai lệch.\n\n" +
+    "Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và xác nhận số lượng bằng email này và báo lại Phòng Hành chính nếu có sai lệch.\n\n" +
     "Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.\n\n" +
-    "Trân trọng,\nNguyễn Tấn Thành\nPhòng Hành chính Miền Nam — WinCommerce\nSĐT: ";
+    "Thanks & Best Regards!\n\n" +
+    "(Mr) Nguyễn Tấn Thành\n" +
+    "Chuyên viên hành chính - Phòng Hành Chính  Miền Nam\n" +
+    "CÔNG TY CP DỊCH VỤ THƯƠNG MẠI TỔNG HỢP WINCOMMERCE\n" +
+    "(Thành viên của Tập đoàn MASAN)\n" +
+    "[T]  0287.108.1368\n" +
+    "[M] 0559 689692 – 0908218061\n" +
+    "[E ] thanhnt8@winmart.masangroup.com\n" +
+    "[W] www.vinmart.com\n" +
+    "[A ] Tầng 12, Mplaza, 39 Lê Duẩn, P.Sài Gòn TPHCM.\n" +
+    "\u201cHàng ngày, chúng ta nâng cao đời sống vật chất và tinh thần của người tiêu dùng Việt Nam\u201d";
 }
 
 // Bảng THÔNG TIN HUB + CHI TIẾT ĐĂNG KÝ cho mail Outlook, đúng mẫu tờ đơn
@@ -1118,20 +1146,32 @@ function bangThongTinMailHTML(don) {
   return html;
 }
 
-// Bản HTML của mail (rich text) để dán vào Outlook giữ bảng kẻ ô.
+// Bản HTML của mail (rich text) đúng mẫu email Nguyễn đã gửi, dán Outlook giữ bảng kẻ ô.
 function noiDungMailNCC_HTML(don) {
-  var tenHUB = don.tenHUB || don.maHUB || "";
+  var nn = nguoiNhanMailNCC(don);
+  var doan = 'margin:0 0 12px;';
   return '<div style="font-family:Calibri,Arial,sans-serif;font-size:16px;line-height:1.55;width:100%;max-width:900px;">' +
-    '<p>Tiêu đề: Đơn đặt hàng đồng phục ' + esc(don.maDon) + ' — ' + esc(tenHUB) +
-    ' — Phòng Hành chính Miền Nam</p>' +
-    '<p>Kính gửi Quý Nhà cung cấp và ' + esc(tenHUB) + ',</p>' +
-    '<p>Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục ' + esc(don.maDon) +
-    ', thông tin như sau:</p>' +
+    '<p style="' + doan + '"><strong>Người nhận (To):</strong> ' + esc(nn.to) + '<br>' +
+    '<strong>Cc:</strong> ' + esc(nn.cc) + '<br>' +
+    '<strong>Tiêu đề:</strong> ' + esc(tieuDeMailNCC(don)) + '</p>' +
+    '<p style="' + doan + '">Kính gửi Nhà cung cấp <strong>Minh Thiện</strong></p>' +
+    '<p style="' + doan + '">Kính gửi&nbsp;&nbsp;HUB ' + esc(don.maHUB || "") + '</p>' +
+    '<p style="' + doan + '">Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:</p>' +
     bangThongTinMailHTML(don) +
-    '<p>Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.</p>' +
-    '<p>Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và số lượng theo đơn, ký nhận trên phiếu giao hàng của nhà cung cấp và báo lại Phòng Hành chính nếu có sai lệch.</p>' +
-    '<p>Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.</p>' +
-    '<p>Trân trọng,<br>Nguyễn Tấn Thành<br>Phòng Hành chính Miền Nam — WinCommerce<br>SĐT: </p></div>';
+    '<p style="' + doan + '">Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.</p>' +
+    '<p style="' + doan + '">Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và xác nhận số lượng bằng email này và báo lại Phòng Hành chính nếu có sai lệch.</p>' +
+    '<p style="' + doan + '">Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.</p>' +
+    '<p style="' + doan + '">Thanks &amp; Best Regards!</p>' +
+    '<p style="margin:0;line-height:1.5;">(Mr) Nguyễn Tấn Thành<br>' +
+    'Chuyên viên hành chính - Phòng Hành Chính&nbsp; Miền Nam<br>' +
+    'CÔNG TY CP DỊCH VỤ THƯƠNG MẠI TỔNG HỢP WINCOMMERCE<br>' +
+    '(Thành viên của Tập đoàn MASAN)<br>' +
+    '[T]&nbsp; 0287.108.1368<br>' +
+    '[M] 0559 689692 – 0908218061<br>' +
+    '[E ] thanhnt8@winmart.masangroup.com<br>' +
+    '[W] www.vinmart.com<br>' +
+    '[A ] Tầng 12, Mplaza, 39 Lê Duẩn, P.Sài Gòn TPHCM.<br>' +
+    '\u201cHàng ngày, chúng ta nâng cao đời sống vật chất và tinh thần của người tiêu dùng Việt Nam\u201d</p></div>';
 }
 
 // Copy rich text (HTML kèm bảng) + plain text dự phòng vào clipboard.
