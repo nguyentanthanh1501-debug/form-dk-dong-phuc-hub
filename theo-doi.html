@@ -158,13 +158,13 @@
   .btn-in-ncc:hover { background: #e9f7ee; }
   .btn-copy-mail { color: #1c6dd9; border-color: #1c6dd9; }
   .btn-copy-mail:hover { background: #eaf2fd; }
-  .hop-mail { width: calc(100vw - 32px); max-width: 460px; }
+  .hop-mail { width: calc(100vw - 32px); max-width: 680px; }
   .hop-mail .noi-dung-mail {
     width: 100%; box-sizing: border-box; max-height: 70vh; overflow-y: auto; padding: 10px;
     font-size: 12.5px; line-height: 1.45; border: 1px solid #c9ced6;
     border-radius: 8px; font-family: inherit; background: #fff; color: #1a1a1a;
   }
-  .hop-mail .noi-dung-mail table { border-collapse: collapse; margin: 6px 0; width: 100%; max-width: 380px; table-layout: fixed; }
+  .hop-mail .noi-dung-mail table { border-collapse: collapse; margin: 6px 0; max-width: 100%; table-layout: fixed; }
   .hop-mail .noi-dung-mail th, .hop-mail .noi-dung-mail td {
     border: 1px solid #999; padding: 3px 6px; text-align: left; font-size: 12px;
   }
@@ -1063,9 +1063,13 @@ function noiDungMailNCC(don) {
   });
   var chiTiet = thuTu.map(function (loai) {
     var tongLoai = 0;
-    var dong = nhom[loai].map(function (c, i) {
+    var theoSize = {};
+    nhom[loai].forEach(function (c) {
+      theoSize[c.size] = (theoSize[c.size] || 0) + c.soLuong;
       tongLoai += c.soLuong;
-      return "  " + (i + 1) + ". Size " + c.size + ": " + dinhDangSo(c.soLuong);
+    });
+    var dong = CAC_SIZE.map(function (size, i) {
+      return "  " + (i + 1) + ". Size " + size + ": " + (theoSize[size] ? dinhDangSo(theoSize[size]) : "");
     }).join("\n");
     return "Loại áo: " + loai + "\n" + dong + "\n  Tổng số lượng: " + dinhDangSo(tongLoai);
   }).join("\n\n");
@@ -1125,22 +1129,45 @@ function bangThongTinMailHTML(don) {
   var th = o + 'background:#0b7a43;color:#fff;text-align:center;';
   var giua = o + 'text-align:center;';
   html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
-  thuTu.forEach(function (loai) {
+  // Các bảng loại áo nằm ngang cạnh nhau: bảng bao ngoài, mỗi bảng con 1 cột,
+  // để Outlook giữ layout. 1 loại = 1 cột, 2-3 loại xếp ngang, 4 loại 2+2, 5+ loại 3 mỗi hàng.
+  var soLoai = thuTu.length;
+  var cotMoiHang = soLoai <= 3 ? Math.max(soLoai, 1) : (soLoai === 4 ? 2 : 3);
+  var rongCon = cotMoiHang === 1 ? 380 : (cotMoiHang === 2 ? 280 : 260);
+  var khe = 12;
+  var rongNgoai = cotMoiHang * rongCon + (cotMoiHang - 1) * khe;
+  var bangCon = 'border-collapse:collapse;margin:0;font-family:Calibri,Arial,sans-serif;font-size:12px;width:' + rongCon + 'px;table-layout:fixed;';
+  var c1 = Math.round(rongCon * 0.15), c3 = Math.round(rongCon * 0.40), c2 = rongCon - c1 - c3;
+  var cacBang = thuTu.map(function (loai) {
     var tongLoai = 0;
-    html += '<p style="margin:8px 0 4px;font-size:12px;">Loại áo: <strong>' + esc(loai) + '</strong></p>' +
-      '<table width="380" cellpadding="0" cellspacing="0" style="' + bang + '"><colgroup><col width="57" style="width:57px"><col width="171" style="width:171px"><col width="152" style="width:152px"></colgroup>' +
+    var b = '<p style="margin:0 0 4px;font-size:12px;">Loại áo: <strong>' + esc(loai) + '</strong></p>' +
+      '<table width="' + rongCon + '" cellpadding="0" cellspacing="0" style="' + bangCon + '"><colgroup>' +
+      '<col width="' + c1 + '" style="width:' + c1 + 'px"><col width="' + c2 + '" style="width:' + c2 + 'px">' +
+      '<col width="' + c3 + '" style="width:' + c3 + 'px"></colgroup>' +
       '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><th style="' + th + '">STT</th><th style="' + th + '">Size</th>' +
       '<th style="' + th + '">Số lượng</th></tr>';
-    nhom[loai].forEach(function (c, i) {
+    var theoSize = {};
+    nhom[loai].forEach(function (c) {
+      theoSize[c.size] = (theoSize[c.size] || 0) + c.soLuong;
       tongLoai += c.soLuong;
-      html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + giua + '">' + (i + 1) + '</td>' +
-        '<td style="' + giua + '">' + esc(c.size) + '</td>' +
-        '<td style="' + giua + '">' + dinhDangSo(c.soLuong) + '</td></tr>';
     });
-    html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
+    CAC_SIZE.forEach(function (size, i) {
+      b += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + giua + '">' + (i + 1) + '</td>' +
+        '<td style="' + giua + '">' + esc(size) + '</td>' +
+        '<td style="' + giua + '">' + (theoSize[size] ? dinhDangSo(theoSize[size]) : "") + '</td></tr>';
+    });
+    b += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
       '<td style="' + giua + 'font-weight:bold;color:#c00000;">' + dinhDangSo(tongLoai) + '</td></tr></table>';
+    return b;
   });
-  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:380px;box-sizing:border-box;' +
+  for (var hang = 0; hang < cacBang.length; hang += cotMoiHang) {
+    var oHang = cacBang.slice(hang, hang + cotMoiHang).map(function (b) {
+      return '<td width="' + rongCon + '" valign="top" style="border:none;padding:0;vertical-align:top;width:' + rongCon + 'px;">' + b + '</td>';
+    }).join('<td width="' + khe + '" style="border:none;padding:0;width:' + khe + 'px;font-size:1px;">&nbsp;</td>');
+    html += '<table width="' + rongNgoai + '" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:4px 0 10px;width:' +
+      rongNgoai + 'px;table-layout:fixed;"><tr>' + oHang + '</tr></table>';
+  }
+  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:' + rongNgoai + 'px;box-sizing:border-box;' +
     'text-align:right;font-weight:bold;font-size:13px;margin:10px 0;">TỔNG SỐ LƯỢNG ĐĂNG KÝ: ' +
     '<span style="color:#c00000;">' + dinhDangSo(don.tongSL) + ' áo</span></p>';
   return html;
