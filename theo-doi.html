@@ -1061,18 +1061,25 @@ function noiDungMailNCC(don) {
     if (!nhom[loai]) { nhom[loai] = []; thuTu.push(loai); }
     nhom[loai].push(c);
   });
-  var chiTiet = thuTu.map(function (loai) {
-    var tongLoai = 0;
-    var theoSize = {};
+  var theoLoai = {};
+  thuTu.forEach(function (loai) {
+    var theoSize = {}, tongLoai = 0;
     nhom[loai].forEach(function (c) {
       theoSize[c.size] = (theoSize[c.size] || 0) + c.soLuong;
       tongLoai += c.soLuong;
     });
-    var dong = CAC_SIZE.map(function (size, i) {
-      return "  " + (i + 1) + ". Size " + size + ": " + (theoSize[size] ? dinhDangSo(theoSize[size]) : "");
-    }).join("\n");
-    return "Loại áo: " + loai + "\n" + dong + "\n  Tổng số lượng: " + dinhDangSo(tongLoai);
-  }).join("\n\n");
+    theoLoai[loai] = { theoSize: theoSize, tong: tongLoai };
+  });
+  var chiTiet = "STT | Size | " + thuTu.join(" | ") + "\n" +
+    CAC_SIZE.map(function (size, i) {
+      return (i + 1) + " | " + size + " | " + thuTu.map(function (loai) {
+        var sl = theoLoai[loai].theoSize[size];
+        return sl ? dinhDangSo(sl) : "";
+      }).join(" | ");
+    }).join("\n") +
+    "\nTổng số lượng |  | " + thuTu.map(function (loai) {
+      return dinhDangSo(theoLoai[loai].tong);
+    }).join(" | ");
   var nn = nguoiNhanMailNCC(don);
   return "Người nhận (To): " + nn.to + "\n" +
     "Cc: " + nn.cc + "\n" +
@@ -1129,45 +1136,40 @@ function bangThongTinMailHTML(don) {
   var th = o + 'background:#0b7a43;color:#fff;text-align:center;';
   var giua = o + 'text-align:center;';
   html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
-  // Các bảng loại áo nằm ngang cạnh nhau: bảng bao ngoài, mỗi bảng con 1 cột,
-  // để Outlook giữ layout. 1 loại = 1 cột, 2-3 loại xếp ngang, 4 loại 2+2, 5+ loại 3 mỗi hàng.
+  // Một bảng duy nhất: STT | Size | mỗi loại áo một cột số lượng.
   var soLoai = thuTu.length;
-  var cotMoiHang = soLoai <= 3 ? Math.max(soLoai, 1) : (soLoai === 4 ? 2 : 3);
-  var rongCon = cotMoiHang === 1 ? 380 : (cotMoiHang === 2 ? 280 : 260);
-  var khe = 12;
-  var rongNgoai = cotMoiHang * rongCon + (cotMoiHang - 1) * khe;
-  var bangCon = 'border-collapse:collapse;margin:0;font-family:Calibri,Arial,sans-serif;font-size:12px;width:' + rongCon + 'px;table-layout:fixed;';
-  var c1 = Math.round(rongCon * 0.15), c3 = Math.round(rongCon * 0.40), c2 = rongCon - c1 - c3;
-  var cacBang = thuTu.map(function (loai) {
-    var tongLoai = 0;
-    var b = '<p style="margin:0 0 4px;font-size:12px;">Loại áo: <strong>' + esc(loai) + '</strong></p>' +
-      '<table width="' + rongCon + '" cellpadding="0" cellspacing="0" style="' + bangCon + '"><colgroup>' +
-      '<col width="' + c1 + '" style="width:' + c1 + 'px"><col width="' + c2 + '" style="width:' + c2 + 'px">' +
-      '<col width="' + c3 + '" style="width:' + c3 + 'px"></colgroup>' +
-      '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><th style="' + th + '">STT</th><th style="' + th + '">Size</th>' +
-      '<th style="' + th + '">Số lượng</th></tr>';
-    var theoSize = {};
+  var rongBang = soLoai <= 1 ? 380 : Math.min(560, 130 + soLoai * 195);
+  var cSTT = 50, cSize = 80;
+  var cLoai = Math.floor((rongBang - cSTT - cSize) / Math.max(soLoai, 1));
+  rongBang = cSTT + cSize + cLoai * Math.max(soLoai, 1);
+  var theoLoai = {};
+  thuTu.forEach(function (loai) {
+    var theoSize = {}, tongLoai = 0;
     nhom[loai].forEach(function (c) {
       theoSize[c.size] = (theoSize[c.size] || 0) + c.soLuong;
       tongLoai += c.soLuong;
     });
-    CAC_SIZE.forEach(function (size, i) {
-      b += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + giua + '">' + (i + 1) + '</td>' +
-        '<td style="' + giua + '">' + esc(size) + '</td>' +
-        '<td style="' + giua + '">' + (theoSize[size] ? dinhDangSo(theoSize[size]) : "") + '</td></tr>';
-    });
-    b += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
-      '<td style="' + giua + 'font-weight:bold;color:#c00000;">' + dinhDangSo(tongLoai) + '</td></tr></table>';
-    return b;
+    theoLoai[loai] = { theoSize: theoSize, tong: tongLoai };
   });
-  for (var hang = 0; hang < cacBang.length; hang += cotMoiHang) {
-    var oHang = cacBang.slice(hang, hang + cotMoiHang).map(function (b) {
-      return '<td width="' + rongCon + '" valign="top" style="border:none;padding:0;vertical-align:top;width:' + rongCon + 'px;">' + b + '</td>';
-    }).join('<td width="' + khe + '" style="border:none;padding:0;width:' + khe + 'px;font-size:1px;">&nbsp;</td>');
-    html += '<table width="' + rongNgoai + '" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:4px 0 10px;width:' +
-      rongNgoai + 'px;table-layout:fixed;"><tr>' + oHang + '</tr></table>';
-  }
-  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:' + rongNgoai + 'px;box-sizing:border-box;' +
+  var bangCT = 'border-collapse:collapse;margin:4px 0 10px;font-family:Calibri,Arial,sans-serif;font-size:12px;width:' + rongBang + 'px;table-layout:fixed;';
+  html += '<table width="' + rongBang + '" cellpadding="0" cellspacing="0" style="' + bangCT + '"><colgroup>' +
+    '<col width="' + cSTT + '" style="width:' + cSTT + 'px"><col width="' + cSize + '" style="width:' + cSize + 'px">' +
+    thuTu.map(function () { return '<col width="' + cLoai + '" style="width:' + cLoai + 'px">'; }).join("") +
+    '</colgroup><tr><th style="' + th + '">STT</th><th style="' + th + '">Size</th>' +
+    thuTu.map(function (loai) { return '<th style="' + th + '">' + esc(loai) + '</th>'; }).join("") + '</tr>';
+  CAC_SIZE.forEach(function (size, i) {
+    html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + giua + '">' + (i + 1) + '</td>' +
+      '<td style="' + giua + '">' + esc(size) + '</td>' +
+      thuTu.map(function (loai) {
+        var sl = theoLoai[loai].theoSize[size];
+        return '<td style="' + giua + '">' + (sl ? dinhDangSo(sl) : "") + '</td>';
+      }).join("") + '</tr>';
+  });
+  html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
+    thuTu.map(function (loai) {
+      return '<td style="' + giua + 'font-weight:bold;color:#c00000;">' + dinhDangSo(theoLoai[loai].tong) + '</td>';
+    }).join("") + '</tr></table>';
+  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:' + rongBang + 'px;box-sizing:border-box;' +
     'text-align:right;font-weight:bold;font-size:13px;margin:10px 0;">TỔNG SỐ LƯỢNG ĐĂNG KÝ: ' +
     '<span style="color:#c00000;">' + dinhDangSo(don.tongSL) + ' áo</span></p>';
   return html;
