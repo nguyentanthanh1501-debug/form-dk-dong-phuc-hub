@@ -1041,65 +1041,93 @@ function noiDungMailNCC(don) {
   var nhom = {};
   var thuTu = [];
   don.chiTiet.forEach(function (c) {
-    if (!c.soLuong) return;
     var loai = c.loaiAo || "—";
     if (!nhom[loai]) { nhom[loai] = []; thuTu.push(loai); }
-    nhom[loai].push("size " + c.size + ": " + dinhDangSo(c.soLuong));
+    nhom[loai].push(c);
   });
   var chiTiet = thuTu.map(function (loai) {
-    return "  + " + loai + " — " + nhom[loai].join(", ");
-  }).join("\n");
+    var tongLoai = 0;
+    var dong = nhom[loai].map(function (c, i) {
+      tongLoai += c.soLuong;
+      return "  " + (i + 1) + ". Size " + c.size + ": " + dinhDangSo(c.soLuong);
+    }).join("\n");
+    return "Loại áo: " + loai + "\n" + dong + "\n  Tổng số lượng: " + dinhDangSo(tongLoai);
+  }).join("\n\n");
   var tenHUB = don.tenHUB || don.maHUB || "";
-  var lienHe = (don.nguoiLienHe || "") + (don.sdt ? " — SĐT: " + don.sdt : "");
   return "Tiêu đề: Đơn đặt hàng đồng phục " + don.maDon + " — " + tenHUB +
     " — Phòng Hành chính Miền Nam\n\n" +
     "Kính gửi Quý Nhà cung cấp và " + tenHUB + ",\n\n" +
-    "Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:\n\n" +
-    "- Mã đơn: " + don.maDon + "\n" +
-    "- HUB nhận hàng: " + tenHUB + (don.maHUB ? " (Mã: " + don.maHUB + ")" : "") + "\n" +
-    "- Địa chỉ giao hàng: " + (don.diaChiGiaoHang || "") + "\n" +
-    "- Người liên hệ tại HUB: " + lienHe + "\n" +
-    "- Chi tiết:\n" + chiTiet + "\n" +
-    "- Tổng số lượng: " + dinhDangSo(don.tongSL) + " áo\n\n" +
+    "Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục " + don.maDon + ", thông tin như sau:\n\n" +
+    "THÔNG TIN HUB\n" +
+    "- Mã HUB: " + (don.maHUB || "—") + "\n" +
+    "- Tên HUB: " + tenHUB + "\n" +
+    "- Người liên hệ: " + (don.nguoiLienHe || "—") + "\n" +
+    "- SĐT liên hệ: " + (don.sdt || "—") + "\n" +
+    "- Địa chỉ giao hàng: " + (don.diaChiGiaoHang || "—") + "\n\n" +
+    "CHI TIẾT ĐĂNG KÝ\n" + chiTiet + "\n\n" +
+    "TỔNG SỐ LƯỢNG ĐĂNG KÝ: " + dinhDangSo(don.tongSL) + " áo\n\n" +
     "Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.\n\n" +
     "Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và số lượng theo đơn, ký nhận trên phiếu giao hàng của nhà cung cấp và báo lại Phòng Hành chính nếu có sai lệch.\n\n" +
     "Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.\n\n" +
     "Trân trọng,\nNguyễn Tấn Thành\nPhòng Hành chính Miền Nam — WinCommerce\nSĐT: ";
 }
 
-// Bảng kẻ ô chi tiết loại áo/size/số lượng cho mail Outlook (style inline để dán giữ định dạng).
-function bangChiTietMailHTML(don) {
+// Bảng THÔNG TIN HUB + CHI TIẾT ĐĂNG KÝ cho mail Outlook, đúng mẫu tờ đơn
+// (style inline để dán vào Outlook giữ bảng, header xanh lá chữ trắng).
+function bangThongTinMailHTML(don) {
   var o = 'border:1px solid #999;padding:5px 10px;text-align:left;';
-  var html = '<table style="border-collapse:collapse;margin:8px 0;font-family:Calibri,Arial,sans-serif;font-size:14px;">' +
-    '<tr><th style="' + o + 'background:#eef3ee;">Loại áo</th>' +
-    '<th style="' + o + 'background:#eef3ee;">Size</th>' +
-    '<th style="' + o + 'background:#eef3ee;">Số lượng</th></tr>';
+  var nhan = o + 'font-weight:bold;background:#f2f2f2;width:180px;';
+  var bang = 'border-collapse:collapse;margin:6px 0 14px;font-family:Calibri,Arial,sans-serif;font-size:14px;width:100%;';
+  var tieuDe = 'font-weight:bold;margin:14px 0 4px;';
+  var html = '<p style="' + tieuDe + '">THÔNG TIN HUB</p>' +
+    '<table style="' + bang + '">' +
+    '<tr><td style="' + nhan + '">Mã HUB</td><td style="' + o + '">' + esc(don.maHUB || "—") + '</td></tr>' +
+    '<tr><td style="' + nhan + '">Tên HUB</td><td style="' + o + '">' + esc(don.tenHUB || "—") + '</td></tr>' +
+    '<tr><td style="' + nhan + '">Người liên hệ</td><td style="' + o + '">' + esc(don.nguoiLienHe || "—") + '</td></tr>' +
+    '<tr><td style="' + nhan + '">SĐT liên hệ</td><td style="' + o + '">' + esc(don.sdt || "—") + '</td></tr>' +
+    '<tr><td style="' + nhan + '">Địa chỉ giao hàng</td><td style="' + o + '">' + esc(don.diaChiGiaoHang || "—") + '</td></tr>' +
+    '</table>';
+  var nhom = {};
+  var thuTu = [];
   don.chiTiet.forEach(function (c) {
-    if (!c.soLuong) return;
-    html += '<tr><td style="' + o + '">' + esc(c.loaiAo || "—") + '</td>' +
-      '<td style="' + o + '">' + esc(c.size) + '</td>' +
-      '<td style="' + o + '">' + dinhDangSo(c.soLuong) + '</td></tr>';
+    var loai = c.loaiAo || "—";
+    if (!nhom[loai]) { nhom[loai] = []; thuTu.push(loai); }
+    nhom[loai].push(c);
   });
-  html += '<tr><td colspan="2" style="' + o + 'font-weight:bold;">Tổng số lượng</td>' +
-    '<td style="' + o + 'font-weight:bold;">' + dinhDangSo(don.tongSL) + ' áo</td></tr></table>';
+  var th = o + 'background:#0b7a43;color:#fff;text-align:center;';
+  var giua = o + 'text-align:center;';
+  html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
+  thuTu.forEach(function (loai) {
+    var tongLoai = 0;
+    html += '<p style="margin:10px 0 4px;">Loại áo: <strong>' + esc(loai) + '</strong></p>' +
+      '<table style="' + bang + '">' +
+      '<tr><th style="' + th + '">STT</th><th style="' + th + '">Size</th>' +
+      '<th style="' + th + '">Số lượng</th></tr>';
+    nhom[loai].forEach(function (c, i) {
+      tongLoai += c.soLuong;
+      html += '<tr><td style="' + giua + '">' + (i + 1) + '</td>' +
+        '<td style="' + giua + '">' + esc(c.size) + '</td>' +
+        '<td style="' + giua + '">' + dinhDangSo(c.soLuong) + '</td></tr>';
+    });
+    html += '<tr><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
+      '<td style="' + giua + 'font-weight:bold;color:#c00000;">' + dinhDangSo(tongLoai) + '</td></tr></table>';
+  });
+  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:10px 14px;' +
+    'text-align:right;font-weight:bold;margin:14px 0;">TỔNG SỐ LƯỢNG ĐĂNG KÝ: ' +
+    '<span style="color:#c00000;">' + dinhDangSo(don.tongSL) + ' áo</span></p>';
   return html;
 }
 
 // Bản HTML của mail (rich text) để dán vào Outlook giữ bảng kẻ ô.
 function noiDungMailNCC_HTML(don) {
   var tenHUB = don.tenHUB || don.maHUB || "";
-  var lienHe = (don.nguoiLienHe || "") + (don.sdt ? " — SĐT: " + don.sdt : "");
   return '<div style="font-family:Calibri,Arial,sans-serif;font-size:14px;line-height:1.5;">' +
     '<p>Tiêu đề: Đơn đặt hàng đồng phục ' + esc(don.maDon) + ' — ' + esc(tenHUB) +
     ' — Phòng Hành chính Miền Nam</p>' +
     '<p>Kính gửi Quý Nhà cung cấp và ' + esc(tenHUB) + ',</p>' +
-    '<p>Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:</p>' +
-    '<p>- Mã đơn: ' + esc(don.maDon) + '<br>' +
-    '- HUB nhận hàng: ' + esc(tenHUB) + (don.maHUB ? ' (Mã: ' + esc(don.maHUB) + ')' : '') + '<br>' +
-    '- Địa chỉ giao hàng: ' + esc(don.diaChiGiaoHang || "") + '<br>' +
-    '- Người liên hệ tại HUB: ' + esc(lienHe) + '<br>' +
-    '- Chi tiết:</p>' +
-    bangChiTietMailHTML(don) +
+    '<p>Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục ' + esc(don.maDon) +
+    ', thông tin như sau:</p>' +
+    bangThongTinMailHTML(don) +
     '<p>Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.</p>' +
     '<p>Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và số lượng theo đơn, ký nhận trên phiếu giao hàng của nhà cung cấp và báo lại Phòng Hành chính nếu có sai lệch.</p>' +
     '<p>Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.</p>' +
