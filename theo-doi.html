@@ -159,13 +159,19 @@
   .btn-copy-mail { color: #1c6dd9; border-color: #1c6dd9; }
   .btn-copy-mail:hover { background: #eaf2fd; }
   .hop-mail { max-width: 640px; }
-  .hop-mail textarea {
-    width: 100%; box-sizing: border-box; min-height: 380px; padding: 10px;
+  .hop-mail .noi-dung-mail {
+    width: 100%; box-sizing: border-box; max-height: 60vh; overflow-y: auto; padding: 10px;
     font-size: 14px; line-height: 1.5; border: 1px solid #c9ced6;
-    border-radius: 8px; resize: vertical; font-family: inherit;
+    border-radius: 8px; font-family: inherit; background: #fff; color: #1a1a1a;
   }
+  .hop-mail .noi-dung-mail table { border-collapse: collapse; margin: 8px 0; }
+  .hop-mail .noi-dung-mail th, .hop-mail .noi-dung-mail td {
+    border: 1px solid #999; padding: 5px 10px; text-align: left;
+  }
+  .hop-mail .noi-dung-mail th { background: #eef3ee; }
   .hop-mail .trang-thai-copy { font-size: 13.5px; color: #146c2e; margin-top: 8px; min-height: 18px; }
-  html[data-theme="dark"] .hop-mail textarea { background: #12151c; color: #e8ebf1; border-color: #3a4152; }
+  html[data-theme="dark"] .hop-mail .noi-dung-mail { background: #12151c; color: #e8ebf1; border-color: #3a4152; }
+  html[data-theme="dark"] .hop-mail .noi-dung-mail th { background: #1d2a20; }
   /* Bảng đơn: cột có bề rộng tối thiểu, màn hình hẹp thì cuộn ngang thay vì ép cột */
   table.bang-don { font-size: 13px; min-width: 1400px; }
   table.bang-don th, table.bang-don td { padding: 7px 8px; }
@@ -1061,10 +1067,59 @@ function noiDungMailNCC(don) {
     "Trân trọng,\nNguyễn Tấn Thành\nPhòng Hành chính Miền Nam — WinCommerce\nSĐT: ";
 }
 
-function copyVaoClipboard(text, oTrangThai) {
-  function xong() { if (oTrangThai) oTrangThai.textContent = "Đã copy nội dung mail, dán vào Outlook là gửi được."; }
+// Bảng kẻ ô chi tiết loại áo/size/số lượng cho mail Outlook (style inline để dán giữ định dạng).
+function bangChiTietMailHTML(don) {
+  var o = 'border:1px solid #999;padding:5px 10px;text-align:left;';
+  var html = '<table style="border-collapse:collapse;margin:8px 0;font-family:Calibri,Arial,sans-serif;font-size:14px;">' +
+    '<tr><th style="' + o + 'background:#eef3ee;">Loại áo</th>' +
+    '<th style="' + o + 'background:#eef3ee;">Size</th>' +
+    '<th style="' + o + 'background:#eef3ee;">Số lượng</th></tr>';
+  don.chiTiet.forEach(function (c) {
+    if (!c.soLuong) return;
+    html += '<tr><td style="' + o + '">' + esc(c.loaiAo || "—") + '</td>' +
+      '<td style="' + o + '">' + esc(c.size) + '</td>' +
+      '<td style="' + o + '">' + dinhDangSo(c.soLuong) + '</td></tr>';
+  });
+  html += '<tr><td colspan="2" style="' + o + 'font-weight:bold;">Tổng số lượng</td>' +
+    '<td style="' + o + 'font-weight:bold;">' + dinhDangSo(don.tongSL) + ' áo</td></tr></table>';
+  return html;
+}
+
+// Bản HTML của mail (rich text) để dán vào Outlook giữ bảng kẻ ô.
+function noiDungMailNCC_HTML(don) {
+  var tenHUB = don.tenHUB || don.maHUB || "";
+  var lienHe = (don.nguoiLienHe || "") + (don.sdt ? " — SĐT: " + don.sdt : "");
+  return '<div style="font-family:Calibri,Arial,sans-serif;font-size:14px;line-height:1.5;">' +
+    '<p>Tiêu đề: Đơn đặt hàng đồng phục ' + esc(don.maDon) + ' — ' + esc(tenHUB) +
+    ' — Phòng Hành chính Miền Nam</p>' +
+    '<p>Kính gửi Quý Nhà cung cấp và ' + esc(tenHUB) + ',</p>' +
+    '<p>Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:</p>' +
+    '<p>- Mã đơn: ' + esc(don.maDon) + '<br>' +
+    '- HUB nhận hàng: ' + esc(tenHUB) + (don.maHUB ? ' (Mã: ' + esc(don.maHUB) + ')' : '') + '<br>' +
+    '- Địa chỉ giao hàng: ' + esc(don.diaChiGiaoHang || "") + '<br>' +
+    '- Người liên hệ tại HUB: ' + esc(lienHe) + '<br>' +
+    '- Chi tiết:</p>' +
+    bangChiTietMailHTML(don) +
+    '<p>Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.</p>' +
+    '<p>Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và số lượng theo đơn, ký nhận trên phiếu giao hàng của nhà cung cấp và báo lại Phòng Hành chính nếu có sai lệch.</p>' +
+    '<p>Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.</p>' +
+    '<p>Trân trọng,<br>Nguyễn Tấn Thành<br>Phòng Hành chính Miền Nam — WinCommerce<br>SĐT: </p></div>';
+}
+
+// Copy rich text (HTML kèm bảng) + plain text dự phòng vào clipboard.
+function copyMailVaoClipboard(html, text, oTrangThai) {
+  function xong() { if (oTrangThai) oTrangThai.textContent = "Đã copy nội dung mail kèm bảng, dán vào Outlook là gửi được."; }
   function loi() { if (oTrangThai) oTrangThai.textContent = "Chưa copy tự động được, anh bôi đen nội dung rồi Ctrl+C giúp em."; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
+  if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+    var item = new ClipboardItem({
+      "text/html": new Blob([html], { type: "text/html" }),
+      "text/plain": new Blob([text], { type: "text/plain" })
+    });
+    navigator.clipboard.write([item]).then(xong, function () {
+      if (navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(xong, loi);
+      else loi();
+    });
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(xong, loi);
   } else {
     loi();
@@ -1084,17 +1139,16 @@ function hienMailNCC(maDon) {
   hop.id = "hopMailNCC";
   hop.className = "hop-sua-nen";
   hop.innerHTML = '<div class="hop-sua hop-mail"><h3>Nội dung mail gửi NCC — đơn ' + esc(maDon) + "</h3>" +
-    '<textarea id="noiDungMail"></textarea>' +
+    '<div id="noiDungMail" class="noi-dung-mail" contenteditable="true"></div>' +
     '<div class="trang-thai-copy" id="trangThaiCopy"></div>' +
     '<div class="hop-sua-nut"><button type="button" class="btn-hanh-dong btn-duyet" id="btnCopyMail">Copy nội dung mail</button>' +
     '<button type="button" class="btn-hanh-dong btn-huy" id="btnDongMail">Đóng</button></div></div>';
   document.body.appendChild(hop);
   var o = document.getElementById("noiDungMail");
-  o.value = noiDungMailNCC(don);
-  copyVaoClipboard(o.value, document.getElementById("trangThaiCopy"));
+  o.innerHTML = noiDungMailNCC_HTML(don);
+  copyMailVaoClipboard(o.innerHTML, noiDungMailNCC(don), document.getElementById("trangThaiCopy"));
   document.getElementById("btnCopyMail").addEventListener("click", function () {
-    o.select();
-    copyVaoClipboard(o.value, document.getElementById("trangThaiCopy"));
+    copyMailVaoClipboard(o.innerHTML, o.innerText, document.getElementById("trangThaiCopy"));
   });
   document.getElementById("btnDongMail").addEventListener("click", function () { hop.remove(); });
   hop.addEventListener("click", function (e) { if (e.target === hop) hop.remove(); });
