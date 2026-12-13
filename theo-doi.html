@@ -1052,6 +1052,17 @@ function nguoiNhanMailNCC(don) {
   };
 }
 
+// Tỉnh/TP suy từ địa chỉ giao hàng của HUB, không suy được thì TP. Hồ Chí Minh.
+function tinhTuDiaChiMail(diaChi) {
+  var d = String(diaChi || "");
+  if (/Hồ Chí Minh|TPHCM|TP\.\s*HCM/i.test(d)) return "TP. Hồ Chí Minh";
+  var m = d.match(/(?:Tỉnh|Thành phố)\s+([^,]+?)(?:,\s*Việt Nam)?\s*$/i);
+  if (m) return m[1].trim();
+  m = d.match(/,\s*([^,]+?)\s*,\s*Việt Nam\s*$/i);
+  if (m && !/Phường|Xã|Quận|Huyện|Thị trấn/i.test(m[1])) return m[1].trim();
+  return "TP. Hồ Chí Minh";
+}
+
 // Tách tên loại áo thành cột Loại đồng phục + Mô tả theo mẫu bảng NCC.
 function tachLoaiAoMail(loaiAo) {
   var ten = String(loaiAo || "—").trim();
@@ -1093,7 +1104,7 @@ function noiDungMailNCC(don) {
           var sl = theoLoai[loai].theoSize[size];
           return sl ? dinhDangSo(sl) : "";
         }).join(" | ") +
-        " | " + dinhDangSo(theoLoai[loai].tong) + " | Tái Cấp Phát";
+        (i === 0 ? " | " + dinhDangSo(don.tongSL) + " | Tái Cấp Phát" : " |  |");
     }).join("\n");
   var nn = nguoiNhanMailNCC(don);
   return "Người nhận (To): " + nn.to + "\n" +
@@ -1102,14 +1113,15 @@ function noiDungMailNCC(don) {
     "Kính gửi Nhà cung cấp Minh Thiện\n\n" +
     "Kính gửi  HUB " + (don.maHUB || "") + "\n\n" +
     "Phòng Hành chính Miền Nam gửi đơn đặt hàng đồng phục theo file đính kèm, thông tin như sau:\n\n" +
-    "THÔNG TIN HUB\n" +
-    "- Mã HUB: " + (don.maHUB || "—") + "\n" +
-    "- Tên HUB: " + (don.tenHUB || "—") + "\n" +
-    "- Người liên hệ: " + (don.nguoiLienHe || "—") + "\n" +
-    "- SĐT liên hệ: " + (don.sdt || "—") + "\n" +
-    "- Địa chỉ giao hàng: " + (don.diaChiGiaoHang || "—") + "\n\n" +
-    "CHI TIẾT ĐĂNG KÝ\n" + chiTiet + "\n\n" +
-    "TỔNG SỐ LƯỢNG ĐĂNG KÝ: " + dinhDangSo(don.tongSL) + " áo\n\n" +
+    "Địa chỉ\t: 91/31 Trần Tấn, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh, Việt Nam\n" +
+    "Người giao\t: Mr. THIỆN\tĐiện thoại: 09.38.951.293\n" +
+    "Miền\t: Miền Nam\tTỉnh : " + tinhTuDiaChiMail(don.diaChiGiaoHang) + "\n" +
+    "Tên cửa hàng\t: " + (don.tenHUB || "—") + "\n" +
+    "Mã HUB\t: " + (don.maHUB || "—") + "\n" +
+    "Địa chỉ\t: " + (don.diaChiGiaoHang || "—") + "\n" +
+    "Người nhận\t: " + (don.nguoiLienHe || "—") + "\tĐiện Thoại: " + (don.sdt || "—") + "\n\n" +
+    "Bên Giao đã tiến hành bàn giao cho bên nhận với số lượng hàng như sau:\n\n" +
+    "Ngày giao hàng\t:\n\n" + chiTiet + "\n\n" +
     "Kính đề nghị Quý Nhà cung cấp xác nhận đơn hàng và thời gian giao hàng dự kiến, giao hàng đúng địa chỉ và người liên hệ nêu trên, kèm phiếu giao hàng để HUB ký nhận.\n\n" +
     "Đề nghị HUB khi nhận hàng kiểm tra đúng loại áo, size và xác nhận số lượng bằng email này và báo lại Phòng Hành chính nếu có sai lệch.\n\n" +
     "Mọi thắc mắc vui lòng liên hệ Phòng Hành chính Miền Nam qua email này.\n\n" +
@@ -1133,14 +1145,23 @@ function bangThongTinMailHTML(don) {
   var nhan = o + 'font-weight:bold;background:#f2f2f2;width:106px;';
   var bang = 'border-collapse:collapse;margin:6px 0 10px;font-family:Calibri,Arial,sans-serif;font-size:12px;width:380px;table-layout:fixed;';
   var tieuDe = 'font-weight:bold;font-size:13px;margin:10px 0 4px;';
-  var html = '<p style="' + tieuDe + '">THÔNG TIN HUB</p>' +
-    '<table width="380" cellpadding="0" cellspacing="0" style="' + bang + '"><colgroup><col width="106" style="width:106px"><col width="274" style="width:274px"></colgroup>' +
-    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + nhan + '">Mã HUB</td><td style="' + o + '">' + esc(don.maHUB || "—") + '</td></tr>' +
-    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + nhan + '">Tên HUB</td><td style="' + o + '">' + esc(don.tenHUB || "—") + '</td></tr>' +
-    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + nhan + '">Người liên hệ</td><td style="' + o + '">' + esc(don.nguoiLienHe || "—") + '</td></tr>' +
-    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + nhan + '">SĐT liên hệ</td><td style="' + o + '">' + esc(don.sdt || "—") + '</td></tr>' +
-    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + nhan + '">Địa chỉ giao hàng</td><td style="' + o + '">' + esc(don.diaChiGiaoHang || "—") + '</td></tr>' +
-    '</table>';
+  var dongTT = 'padding:2px 6px 2px 0;font-size:14px;line-height:1.35;vertical-align:top;';
+  var nhanTT = dongTT + 'font-weight:bold;width:140px;white-space:nowrap;';
+  function dongPhieu(nhan, giaTri) {
+    return '<tr><td style="' + nhanTT + '">' + nhan + '</td><td style="' + dongTT + '">: ' + giaTri + '</td></tr>';
+  }
+  var html = '<table width="670" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:6px 0 10px;font-family:Calibri,Arial,sans-serif;font-size:14px;width:670px;table-layout:fixed;">' +
+    '<colgroup><col width="140" style="width:140px"><col width="530" style="width:530px"></colgroup>' +
+    dongPhieu("Địa chỉ", "91/31 Trần Tấn, Phường Tân Sơn Nhì, Thành Phố Hồ Chí Minh, Việt Nam") +
+    dongPhieu("Người giao", "Mr. THIỆN &nbsp;&nbsp;&nbsp;&nbsp; <strong>Điện thoại:</strong> &nbsp;09.38.951.293") +
+    dongPhieu("Miền", "Miền Nam &nbsp;&nbsp;&nbsp;&nbsp; <strong>Tỉnh :</strong> " + esc(tinhTuDiaChiMail(don.diaChiGiaoHang))) +
+    dongPhieu("Tên cửa hàng", esc(don.tenHUB || "—")) +
+    dongPhieu("Mã HUB", esc(don.maHUB || "—")) +
+    dongPhieu("Địa chỉ", esc(don.diaChiGiaoHang || "—")) +
+    dongPhieu("Người nhận", esc(don.nguoiLienHe || "—") + " &nbsp;&nbsp;&nbsp;&nbsp; <strong>Điện Thoại:</strong> " + esc(don.sdt || "—")) +
+    '</table>' +
+    '<p style="font-weight:bold;margin:10px 0 8px;">Bên Giao đã tiến hành bàn giao cho bên nhận với số lượng hàng như sau:</p>' +
+    '<p style="font-weight:bold;margin:0 0 8px;">Ngày giao hàng &nbsp;&nbsp;&nbsp;: </p>';
   var nhom = {};
   var thuTu = [];
   don.chiTiet.forEach(function (c) {
@@ -1164,7 +1185,6 @@ function bangThongTinMailHTML(don) {
   var thSize = o + 'background:#ffff00;color:#000;text-align:center;font-weight:bold;vertical-align:middle;';
   var giua = o + 'text-align:center;vertical-align:middle;';
   var trai = o + 'text-align:left;vertical-align:middle;';
-  html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
   var bangCT = 'border-collapse:collapse;margin:4px 0 10px;font-family:Calibri,Arial,sans-serif;font-size:12px;width:' + rongBang + 'px;table-layout:fixed;';
   html += '<table width="' + rongBang + '" cellpadding="0" cellspacing="0" style="' + bangCT + '"><colgroup>' +
     cot.map(function (w) { return '<col width="' + w + '" style="width:' + w + 'px">'; }).join("") +
@@ -1189,13 +1209,11 @@ function bangThongTinMailHTML(don) {
         var sl = theoLoai[loai].theoSize[size];
         return '<td style="' + giua + '">' + (sl ? dinhDangSo(sl) : "") + '</td>';
       }).join("") +
-      '<td style="' + giua + 'font-weight:bold;">' + dinhDangSo(theoLoai[loai].tong) + '</td>' +
-      '<td style="' + giua + 'font-weight:bold;">Tái Cấp Phát</td></tr>';
+      (i === 0 ?
+        '<td rowspan="' + thuTu.length + '" style="' + giua + 'font-weight:bold;">' + dinhDangSo(don.tongSL) + '</td>' +
+        '<td rowspan="' + thuTu.length + '" style="' + giua + 'font-weight:bold;">Tái Cấp Phát</td>' : '') + '</tr>';
   });
   html += '</table>';
-  html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:' + rongBang + 'px;box-sizing:border-box;' +
-    'text-align:right;font-weight:bold;font-size:13px;margin:10px 0;">TỔNG SỐ LƯỢNG ĐĂNG KÝ: ' +
-    '<span style="color:#c00000;">' + dinhDangSo(don.tongSL) + ' áo</span></p>';
   return html;
 }
 
