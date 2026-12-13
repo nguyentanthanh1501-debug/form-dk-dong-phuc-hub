@@ -158,7 +158,7 @@
   .btn-in-ncc:hover { background: #e9f7ee; }
   .btn-copy-mail { color: #1c6dd9; border-color: #1c6dd9; }
   .btn-copy-mail:hover { background: #eaf2fd; }
-  .hop-mail { width: calc(100vw - 32px); max-width: 680px; }
+  .hop-mail { width: calc(100vw - 32px); max-width: 740px; }
   .hop-mail .noi-dung-mail {
     width: 100%; box-sizing: border-box; max-height: 70vh; overflow-y: auto; padding: 10px;
     font-size: 12.5px; line-height: 1.45; border: 1px solid #c9ced6;
@@ -1052,6 +1052,20 @@ function nguoiNhanMailNCC(don) {
   };
 }
 
+// Tách tên loại áo thành cột Loại đồng phục + Mô tả theo mẫu bảng NCC.
+function tachLoaiAoMail(loaiAo) {
+  var ten = String(loaiAo || "—").trim();
+  var m = ten.match(/^Áo\s+(WinMart\+|Winlife|Win ON)(?:\s+Thun\s+(Nam|Nữ))?$/i);
+  if (m) {
+    var dong = /^winmart/i.test(m[1]) ? "WinMart+" : (/^winlife/i.test(m[1]) ? "Winlife" : "Win ON");
+    return {
+      dong: dong,
+      moTa: m[2] ? "Áo thun ngắn tay " + m[2].toLowerCase() : "Áo " + dong
+    };
+  }
+  return { dong: ten, moTa: ten };
+}
+
 // Nội dung email gửi NCC đúng mẫu email Nguyễn đã gửi (HUB 4915), điền dữ liệu từng đơn.
 function noiDungMailNCC(don) {
   var nhom = {};
@@ -1070,16 +1084,17 @@ function noiDungMailNCC(don) {
     });
     theoLoai[loai] = { theoSize: theoSize, tong: tongLoai };
   });
-  var chiTiet = "STT | Size | " + thuTu.join(" | ") + "\n" +
-    CAC_SIZE.map(function (size, i) {
-      return (i + 1) + " | " + size + " | " + thuTu.map(function (loai) {
-        var sl = theoLoai[loai].theoSize[size];
-        return sl ? dinhDangSo(sl) : "";
-      }).join(" | ");
-    }).join("\n") +
-    "\nTổng số lượng |  | " + thuTu.map(function (loai) {
-      return dinhDangSo(theoLoai[loai].tong);
-    }).join(" | ");
+  var chiTiet = "STT | Loại đồng phục | Mô tả Description | " + CAC_SIZE.join(" | ") +
+    " | Số lượng (Quantity) | Ghi chú\n" +
+    thuTu.map(function (loai, i) {
+      var tach = tachLoaiAoMail(loai);
+      return (i + 1) + " | " + tach.dong + " | " + tach.moTa + " | " +
+        CAC_SIZE.map(function (size) {
+          var sl = theoLoai[loai].theoSize[size];
+          return sl ? dinhDangSo(sl) : "";
+        }).join(" | ") +
+        " | " + dinhDangSo(theoLoai[loai].tong) + " | Tái Cấp Phát";
+    }).join("\n");
   var nn = nguoiNhanMailNCC(don);
   return "Người nhận (To): " + nn.to + "\n" +
     "Cc: " + nn.cc + "\n" +
@@ -1133,15 +1148,7 @@ function bangThongTinMailHTML(don) {
     if (!nhom[loai]) { nhom[loai] = []; thuTu.push(loai); }
     nhom[loai].push(c);
   });
-  var th = o + 'background:#0b7a43;color:#fff;text-align:center;';
-  var giua = o + 'text-align:center;';
-  html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
-  // Một bảng duy nhất: STT | Size | mỗi loại áo một cột số lượng.
-  var soLoai = thuTu.length;
-  var rongBang = soLoai <= 1 ? 380 : Math.min(560, 130 + soLoai * 195);
-  var cSTT = 50, cSize = 80;
-  var cLoai = Math.floor((rongBang - cSTT - cSize) / Math.max(soLoai, 1));
-  rongBang = cSTT + cSize + cLoai * Math.max(soLoai, 1);
+  // Một bảng duy nhất theo mẫu NCC: STT | Loại đồng phục | Mô tả | Size M-5XL | Số lượng | Ghi chú.
   var theoLoai = {};
   thuTu.forEach(function (loai) {
     var theoSize = {}, tongLoai = 0;
@@ -1151,24 +1158,41 @@ function bangThongTinMailHTML(don) {
     });
     theoLoai[loai] = { theoSize: theoSize, tong: tongLoai };
   });
+  var cot = [35, 85, 150, 35, 35, 35, 35, 35, 35, 35, 70, 85];
+  var rongBang = cot.reduce(function (a, b) { return a + b; }, 0);
+  var th = o + 'background:#5b9bd5;color:#000;text-align:center;font-weight:bold;vertical-align:middle;';
+  var thSize = o + 'background:#ffff00;color:#000;text-align:center;font-weight:bold;vertical-align:middle;';
+  var giua = o + 'text-align:center;vertical-align:middle;';
+  var trai = o + 'text-align:left;vertical-align:middle;';
+  html += '<p style="' + tieuDe + '">CHI TIẾT ĐĂNG KÝ</p>';
   var bangCT = 'border-collapse:collapse;margin:4px 0 10px;font-family:Calibri,Arial,sans-serif;font-size:12px;width:' + rongBang + 'px;table-layout:fixed;';
   html += '<table width="' + rongBang + '" cellpadding="0" cellspacing="0" style="' + bangCT + '"><colgroup>' +
-    '<col width="' + cSTT + '" style="width:' + cSTT + 'px"><col width="' + cSize + '" style="width:' + cSize + 'px">' +
-    thuTu.map(function () { return '<col width="' + cLoai + '" style="width:' + cLoai + 'px">'; }).join("") +
-    '</colgroup><tr><th style="' + th + '">STT</th><th style="' + th + '">Size</th>' +
-    thuTu.map(function (loai) { return '<th style="' + th + '">' + esc(loai) + '</th>'; }).join("") + '</tr>';
-  CAC_SIZE.forEach(function (size, i) {
-    html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td style="' + giua + '">' + (i + 1) + '</td>' +
-      '<td style="' + giua + '">' + esc(size) + '</td>' +
-      thuTu.map(function (loai) {
+    cot.map(function (w) { return '<col width="' + w + '" style="width:' + w + 'px">'; }).join("") +
+    '</colgroup>' +
+    '<tr height="30" style="height:30px;mso-line-height-rule:exactly;">' +
+    '<th rowspan="2" style="' + th + '">STT</th>' +
+    '<th rowspan="2" style="' + th + '">Loại đồng phục</th>' +
+    '<th rowspan="2" style="' + th + '">Mô tả<br>Description</th>' +
+    '<th colspan="' + CAC_SIZE.length + '" style="' + th + '">Size</th>' +
+    '<th rowspan="2" style="' + th + '">Số lượng<br>(Quantity)</th>' +
+    '<th rowspan="2" style="' + th + '">Ghi chú</th></tr>' +
+    '<tr height="18" style="height:18px;mso-line-height-rule:exactly;">' +
+    CAC_SIZE.map(function (size) { return '<th style="' + thSize + '">' + esc(size) + '</th>'; }).join("") +
+    '</tr>';
+  thuTu.forEach(function (loai, i) {
+    var tach = tachLoaiAoMail(loai);
+    html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;">' +
+      '<td style="' + giua + 'font-weight:bold;">' + (i + 1) + '</td>' +
+      '<td style="' + giua + 'font-weight:bold;">' + esc(tach.dong) + '</td>' +
+      '<td style="' + trai + 'font-weight:bold;">' + esc(tach.moTa) + '</td>' +
+      CAC_SIZE.map(function (size) {
         var sl = theoLoai[loai].theoSize[size];
         return '<td style="' + giua + '">' + (sl ? dinhDangSo(sl) : "") + '</td>';
-      }).join("") + '</tr>';
+      }).join("") +
+      '<td style="' + giua + 'font-weight:bold;">' + dinhDangSo(theoLoai[loai].tong) + '</td>' +
+      '<td style="' + giua + 'font-weight:bold;">Tái Cấp Phát</td></tr>';
   });
-  html += '<tr height="18" style="height:18px;mso-line-height-rule:exactly;"><td colspan="2" style="' + giua + 'font-weight:bold;">Tổng số lượng</td>' +
-    thuTu.map(function (loai) {
-      return '<td style="' + giua + 'font-weight:bold;color:#c00000;">' + dinhDangSo(theoLoai[loai].tong) + '</td>';
-    }).join("") + '</tr></table>';
+  html += '</table>';
   html += '<p style="border:2px solid #0b7a43;background:#eaf6ee;padding:4px 8px;width:' + rongBang + 'px;box-sizing:border-box;' +
     'text-align:right;font-weight:bold;font-size:13px;margin:10px 0;">TỔNG SỐ LƯỢNG ĐĂNG KÝ: ' +
     '<span style="color:#c00000;">' + dinhDangSo(don.tongSL) + ' áo</span></p>';
